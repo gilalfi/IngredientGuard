@@ -7,10 +7,7 @@ ingredient, matches it against a local food & additive dataset, and returns a re
 **0–100 score with an A–E grade**, a per-ingredient breakdown, risk badges, and cleaner
 alternatives. Every point it deducts is traceable to a specific word on the label.
 
-<!-- SCREENSHOT SLOT: dashboard. Capture per docs/manual-verification.md §7, then uncomment:
-<p align="center"><img src="docs/images/dashboard.png" alt="IngredientGuard dashboard: grade badge, alerts, score breakdown and ingredient table" width="820"></p>
--->
-> **Screenshot slot — dashboard** (`docs/images/dashboard.png`): grade badge, alert badges, expandable breakdown, ingredient table.
+<p align="center"><img src="docs/images/dashboard.png" alt="IngredientGuard dashboard for Choco Sandwich Cookies: grade E 32/100, score breakdown and ingredient table" width="820"></p>
 
 ```
 Choco Sandwich Cookies (sample)            Score: 32/100   Grade: E
@@ -98,18 +95,23 @@ More detail: [architecture](docs/architecture.md) (layer contracts, offset mappi
 
 ## Screenshots
 
-<!-- SCREENSHOT SLOTS: capture per docs/images/README.md, then uncomment the <img> lines.
-<img src="docs/images/dashboard-alert.png" alt="HIGH sugar + fat dominance badge" width="410">
+<p>
+<img src="docs/images/dashboard-alert.png" alt="Hebrew hazelnut cocoa spread: grade D 42/100 with a red HIGH sugar + fat dominance alert" width="410">
+<img src="docs/images/dashboard-hebrew.png" alt="Hebrew whole-wheat crackers: grade A 100/100 with the whole-food bonus" width="410">
+<img src="docs/images/ingredient-table.png" alt="Ingredient table: nested groups, CLASS rows, E-numbers, NOVA, flags and estimated share" width="410">
+</p>
+
+<!-- HOVER SLOTS: capture per docs/images/README.md §5–6, then uncomment and add rows to the table below.
 <img src="docs/images/hover.png" alt="Hover card for palm oil" width="410">
 <img src="docs/images/hover-unmatched.png" alt="Hover card for an UNMATCHED ingredient" width="410">
 -->
 
-| Slot | File | Shows |
+| Screenshot | Sample | Shows |
 |---|---|---|
-| Dashboard | `docs/images/dashboard.png` | Grade, alerts, expanded breakdown, ingredient table |
-| Alert badge | `docs/images/dashboard-alert.png` | `sugar, palm oil, citric acid` → red HIGH sugar + fat badge, grade E |
-| Hover card | `docs/images/hover.png` | `palm oil` → dataset entry, NOVA, flags, estimated share |
-| Unmatched hover | `docs/images/hover-unmatched.png` | `sorbitol` → UNMATCHED, "not guessed", candidates not applied |
+| Dashboard (top) | `choco-sandwich-cookies.json` | Grade E 32/100, summary chips, score breakdown, start of the ingredient table |
+| Alert badge | `hebrew-hazelnut-cocoa-spread.ingredients` | Hebrew label (RTL) → red **HIGH** "dominated by added sugar and refined/palm fat (~58%)", grade D 42 |
+| Clean label | `hebrew-whole-wheat-crackers.ingredients` | Hebrew label → every ingredient matched via locale synonyms, whole-food bonus, grade A 100 |
+| Ingredient table | `choco-sandwich-cookies.json` | Nested sub-ingredients, `CLASS` rows such as *leavening*, E-numbers, per-ingredient NOVA, flags, estimated share |
 
 ## Quick start
 

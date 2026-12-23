@@ -1,14 +1,19 @@
 # Screenshots: Windows capture guide
 
-`README.md` has four commented-out image slots. Capture them from a live VS Code **Extension Development
-Host**, save them here with the exact names below, then ask the agent to enable them (last section).
+The main `README.md` shows the four dashboard screenshots below. The two hover cards still need to be captured.
+Their `<img>` lines are commented out in the README's *Screenshots* section.
 
-| File | Shows |
-|---|---|
-| `docs/images/dashboard.png` | Dashboard for the cookie sample: grade E 32/100, expanded *Added sugars* row, ingredient table |
-| `docs/images/dashboard-alert.png` | Red **HIGH** "Short list dominated by added sugar and refined/palm fat" badge |
-| `docs/images/hover.png` | Hover card over `palm oil` with the Problems panel visible |
-| `docs/images/hover-unmatched.png` | Hover card over `sorbitol` showing UNMATCHED / "not guessed" |
+| File | Sample | Shows | Status |
+|---|---|---|---|
+| `dashboard.png` | `choco-sandwich-cookies.json` | Grade E 32/100, chips, score breakdown, top of the ingredient table | ✅ in README |
+| `dashboard-alert.png` | `hebrew-hazelnut-cocoa-spread.ingredients` | Red **HIGH** sugar + palm-fat badge, grade D 42, Hebrew RTL rows | ✅ in README |
+| `dashboard-hebrew.png` | `hebrew-whole-wheat-crackers.ingredients` | Grade A 100, whole-food bonus, Hebrew locale synonyms | ✅ in README |
+| `ingredient-table.png` | `choco-sandwich-cookies.json` | Scrolled table: nested groups, `CLASS` rows, E-numbers, flags | ✅ in README |
+| `hover.png` | `hazelnut-cocoa-spread.json` | Hover card over `palm oil` with the Problems panel visible | ⏳ to capture |
+| `hover-unmatched.png` | `chewy-granola-bar.md` | Hover card over `sorbitol` showing UNMATCHED / "not guessed" | ⏳ to capture |
+
+**File names:** use lowercase `.png` with no spaces, exactly as listed. Windows ignores case, but GitHub and the
+VS Code Marketplace do not: `dashboard.PNG` shows up as a broken image when the README asks for `dashboard.png`.
 
 ## 0. One-time setup
 
@@ -16,11 +21,11 @@ Host**, save them here with the exact names below, then ask the agent to enable 
 2. In VS Code: **File → Open Folder… → `IngredientGuard\extension`**, then press **F5**.
    A second window, **[Extension Development Host]**, opens on `data\samples\products\`.
 3. In that window, make the shots look clean:
-   - Theme: **Ctrl+K Ctrl+T → Dark Modern** (or Light Modern; use the same one for all four).
+   - Theme: **Ctrl+K Ctrl+T → Dark Modern** (the existing shots use it).
    - Maximize the window, and press **Ctrl+=** once for crisper text.
    - Close the left sidebar with **Ctrl+B** so the editor and panel have room.
 4. If a "Python interpreter not found" error appears, open **Ctrl+,**, search `ingredientGuard.pythonPath`
-   and set it to `…\IngredientGuard\.venv\Scripts\python.exe`.
+   and set it to the full path of your `python.exe`.
 
 ## How to capture and save on Windows
 
@@ -36,25 +41,25 @@ Host**, save them here with the exact names below, then ask the agent to enable 
   (Windows 11 Snipping Tool: click the **clock icon → 10 seconds**, then **New**.)
 - Keep personal paths or account names out of the frame. The window title should show only `products`.
 
-## 1. `dashboard.png`
+## 1. `dashboard.png` and 2. `ingredient-table.png` ✅
 
-1. In the Development Host Explorer (Ctrl+Shift+E), open **`choco-sandwich-cookies.json`**.
-2. **Ctrl+Shift+P** → type `IngredientGuard: Analyze Ingredients` → **Enter**.
-3. The **IngredientGuard: E (32)** panel opens beside the editor. Click the **Added sugars** row to expand it.
-4. Quick snip (Window or Rectangle) around the panel: the grade badge **E 32/100**, the chips, the expanded
-   breakdown and the top of the ingredient table.
-5. Save as **`IngredientGuard\docs\images\dashboard.png`**.
+Open **`choco-sandwich-cookies.json`** → **Ctrl+Shift+P** → `IngredientGuard: Analyze Ingredients`.
+Snip the top of the panel (grade badge through the first table rows) as `dashboard.png`, then scroll down and
+snip the table (sub-ingredients, *leavening* `CLASS` row, E-numbers) as `ingredient-table.png`.
 
-## 2. `dashboard-alert.png`
+## 3. `dashboard-alert.png` ✅
 
-1. **Ctrl+N** (new untitled file) → type `sugar, palm oil, citric acid` → **Ctrl+A** to select it.
-2. **Ctrl+Shift+P** → `IngredientGuard: Analyze Ingredients`.
-3. The panel shows grade **E 34/100** with the red **HIGH · Short list dominated by added sugar and
-   refined/palm fat** badge directly under the header.
-4. Quick snip around the header, badge and breakdown.
-5. Save as **`IngredientGuard\docs\images\dashboard-alert.png`**. Close the untitled tab without saving.
+Open **`hebrew-hazelnut-cocoa-spread.ingredients`** → `IngredientGuard: Analyze Ingredients`. The panel shows
+grade **D 42/100** with the red **HIGH · Dominated by added sugar and refined/palm fat** badge under the header.
+Snip the header, badge, breakdown and the first Hebrew rows. Keep it about 1150 px wide: the README shows it
+at half width.
 
-## 3. `hover.png`
+## 4. `dashboard-hebrew.png` ✅
+
+Open **`hebrew-whole-wheat-crackers.ingredients`** → `IngredientGuard: Analyze Ingredients`. Grade **A 100/100**
+with the green whole-food bonus. Snip the same area as above.
+
+## 5. `hover.png` ⏳
 
 1. Open **`hazelnut-cocoa-spread.json`** and press **Ctrl+S** once so diagnostics are fresh.
 2. Open the Problems panel with **Ctrl+Shift+M** so IngredientGuard entries are visible at the bottom.
@@ -63,7 +68,7 @@ Host**, save them here with the exact names below, then ask the agent to enable 
    the estimated share. Capture the card, the JSON line and the Problems panel.
 5. Save as **`IngredientGuard\docs\images\hover.png`**.
 
-## 4. `hover-unmatched.png`
+## 6. `hover-unmatched.png` ⏳
 
 1. Open **`chewy-granola-bar.md`** and press **Ctrl+S** once.
 2. Start a **delayed snip (10 s)**, then hover **`sorbitol`** inside the ```` ```ingredients ```` block
@@ -72,13 +77,13 @@ Host**, save them here with the exact names below, then ask the agent to enable 
    marked *not applied*. Capture the card and the surrounding lines.
 4. Save as **`IngredientGuard\docs\images\hover-unmatched.png`**.
 
-## 5. Check and hand off
+## 7. Check and hand off
 
 ```powershell
 cd IngredientGuard
-dir docs\images\*.png      # expect exactly: dashboard.png, dashboard-alert.png, hover.png, hover-unmatched.png
+dir docs\images\*.png   # the four ✅ files, plus hover.png and hover-unmatched.png once captured
 ```
 
-Aim for PNG files about 1200–1800 px wide and under ~500 KB each (`tools/prepush_check.py` rejects files over 1 MB).
+Aim for PNG files about 1150–1800 px wide and under ~500 KB each (`tools/prepush_check.py` rejects files over 1 MB).
 
-Then tell the agent: **"Screenshots saved in docs/images — uncomment the README image slots, commit and push."**
+Then tell the agent: **"Hover screenshots saved in docs/images — enable the hover slots in the README, commit and push."**
