@@ -95,7 +95,7 @@
         "ingredientGuard.pythonPath": {
           "type": "string",
           "default": "",
-          "markdownDescription": "Python 3.9+ interpreter used to run the scoring engine. Empty = try `python3`/`python` (or `python`/`py` on Windows)."
+          "markdownDescription": "Python 3.10+ interpreter used to run the scoring engine. Empty = try `python3`/`python` (or `python`/`py` on Windows)."
         },
         "ingredientGuard.pipelinePath": {
           "type": "string",

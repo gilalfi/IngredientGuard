@@ -108,7 +108,7 @@ function runOnce(cmd: string, request: EngineRequest, options: EngineOptions): P
       finish(() =>
         reject(
           err.code === 'ENOENT'
-            ? new EngineError('python-not-found', `Python interpreter '${cmd}' not found.`, 'Install Python 3.9+ or set ingredientGuard.pythonPath.')
+            ? new EngineError('python-not-found', `Python interpreter '${cmd}' not found.`, 'Install Python 3.10+ or set ingredientGuard.pythonPath.')
             : new EngineError('engine', `Failed to start '${cmd}': ${err.message}`),
         ),
       );
@@ -119,7 +119,7 @@ function runOnce(cmd: string, request: EngineRequest, options: EngineOptions): P
       const errText = Buffer.concat(stderr).toString('utf8').trim();
       finish(() => {
         if (code === 9009 || STORE_STUB_MARKERS.some((m) => errText.includes(m) || out.includes(m))) {
-          reject(new EngineError('python-not-found', `'${cmd}' is not a working Python interpreter.`, 'Set ingredientGuard.pythonPath to a Python 3.9+ executable.'));
+          reject(new EngineError('python-not-found', `'${cmd}' is not a working Python interpreter.`, 'Set ingredientGuard.pythonPath to a Python 3.10+ executable.'));
           return;
         }
         const lastLine = out.split(/\r?\n/).filter((l) => l.trim()).pop() ?? '';

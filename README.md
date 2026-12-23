@@ -113,7 +113,7 @@ More detail: [architecture](docs/architecture.md) (layer contracts, offset mappi
 
 ## Quick start
 
-Prerequisites: **Python 3.9+**. For the extension also **Node.js 22+** and **VS Code 1.85+**.
+Prerequisites: **Python 3.10+**. For the extension also **Node.js 22+** and **VS Code 1.85+**.
 
 ### 1. Engine CLI (no install required)
 
@@ -173,7 +173,7 @@ cd extension && npm test
 python tools/benchmark.py --synthetic 20000,100000
 ```
 
-CI (`.github/workflows/ci.yml`) runs both suites on Python 3.9 and 3.12 and Node 22.
+CI (`.github/workflows/ci.yml`) runs both suites on Python 3.10 and 3.14 and Node 22.
 
 ## Configuration
 

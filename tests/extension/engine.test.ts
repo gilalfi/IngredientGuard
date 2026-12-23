@@ -14,7 +14,7 @@ function findPython(): string | undefined {
   const candidates = process.env.INGREDIENTGUARD_TEST_PYTHON ? [process.env.INGREDIENTGUARD_TEST_PYTHON] : defaultPythonCommands('');
   for (const cmd of candidates) {
     try {
-      execFileSync(cmd, ['-c', 'import sys; assert sys.version_info >= (3, 9)'], { stdio: 'ignore' });
+      execFileSync(cmd, ['-c', 'import sys; assert sys.version_info >= (3, 10)'], { stdio: 'ignore' });
       return cmd;
     } catch {
       /* try next */
@@ -24,7 +24,7 @@ function findPython(): string | undefined {
 }
 
 const PYTHON = findPython();
-const skip = PYTHON ? false : 'no Python 3.9+ interpreter found';
+const skip = PYTHON ? false : 'no Python 3.10+ interpreter found';
 
 function request(overrides: Partial<EngineRequest> = {}): EngineRequest {
   return {

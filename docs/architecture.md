@@ -97,7 +97,7 @@ byte-identical with the LLM disabled, succeeding, timing out or returning garbag
   diagnostics, so the scoring rules are never duplicated in TypeScript.
 * **Data tooling.** Dataset ingestion (OFF taxonomies, USDA CSVs, SQLite) is natural in Python.
 * **Zero runtime dependencies.** The engine uses only the standard library (`sqlite3`, `difflib`,
-  `urllib`, `json`), so "install Python 3.9+" is the only prerequisite.
+  `urllib`, `json`), so "install Python 3.10+" is the only prerequisite.
 
 The extension talks to the engine through a tiny protocol:
 `python -m ingredientguard analyze --stdin-json`, a JSON request on stdin, a single JSON line on
