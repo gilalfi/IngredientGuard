@@ -1,0 +1,25 @@
+# Minimal excerpt in Open Food Facts taxonomy format (for tests only)
+stopwords:en: and, of
+
+en:sugar, sucrose
+fr:sucre
+wikidata:en: Q11002
+
+< en:sugar
+en:cane sugar, raw cane sugar
+fr:sucre de canne
+
+en:vegetable oil and fat, vegetable oils
+
+< en:vegetable oil and fat
+en:partially hydrogenated soybean oil
+
+< en:vegetable oil and fat
+en:palm oil, palm fat
+
+en:fruit, fruits
+
+< en:fruit
+en:apple, apples
+
+en:mystery powder

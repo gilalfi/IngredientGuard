@@ -1,0 +1,235 @@
+{
+  "name": "ingredientguard",
+  "displayName": "IngredientGuard",
+  "description": "Explainable, dataset-grounded health scores for packaged-food ingredient lists.",
+  "version": "0.1.0",
+  "publisher": "ingredientguard",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_GITHUB_USERNAME/IngredientGuard.git",
+    "directory": "extension"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "food",
+    "nutrition",
+    "ingredients",
+    "open food facts",
+    "nova"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:json",
+    "onLanguage:markdown"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ingredients",
+        "aliases": [
+          "Ingredients",
+          "ingredients"
+        ],
+        "extensions": [
+          ".ingredients"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "ingredientGuard.analyze",
+        "title": "Analyze Ingredients",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.analyzeQuickInput",
+        "title": "Analyze Pasted Ingredient Text",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.analyzeBarcode",
+        "title": "Analyze by Barcode (Open Food Facts)",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.exportReport",
+        "title": "Export Last Report as JSON",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.clearCache",
+        "title": "Clear Report Cache",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.setApiKey",
+        "title": "Set LLM API Key",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.clearApiKey",
+        "title": "Clear LLM API Key",
+        "category": "IngredientGuard"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "ingredientGuard.analyze",
+          "when": "editorHasSelection",
+          "group": "navigation@90"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "IngredientGuard",
+      "properties": {
+        "ingredientGuard.pythonPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Python 3.9+ interpreter used to run the scoring engine. Empty = try `python3`/`python` (or `python`/`py` on Windows)."
+        },
+        "ingredientGuard.pipelinePath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Folder containing the `ingredientguard` Python package. Empty = the copy bundled with the extension (or `../pipeline` in a development checkout)."
+        },
+        "ingredientGuard.datasetPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Dataset directory, `.json` export or `.sqlite` file. Relative paths resolve against the first workspace folder. Empty = bundled `data/samples`."
+        },
+        "ingredientGuard.matchThreshold": {
+          "type": "number",
+          "default": 0.86,
+          "minimum": 0.5,
+          "maximum": 1,
+          "markdownDescription": "Minimum similarity (0.5–1.0) for a fuzzy match. Below it, items are reported as `UNMATCHED`."
+        },
+        "ingredientGuard.healthProfile.preferMinimallyProcessed": {
+          "type": "boolean",
+          "default": true,
+          "description": "Weight the processing level (NOVA-style tiers) more heavily."
+        },
+        "ingredientGuard.healthProfile.flagAddedSugars": {
+          "type": "boolean",
+          "default": true,
+          "description": "Penalize added sugars and highlight them in diagnostics."
+        },
+        "ingredientGuard.healthProfile.dairyFreeFocus": {
+          "type": "boolean",
+          "default": false,
+          "description": "Penalize and flag dairy ingredients."
+        },
+        "ingredientGuard.healthProfile.strictness": {
+          "type": "string",
+          "enum": [
+            "relaxed",
+            "balanced",
+            "strict"
+          ],
+          "default": "balanced",
+          "markdownDescription": "Penalty multiplier: relaxed ×0.8, balanced ×1.0, strict ×1.25."
+        },
+        "ingredientGuard.showAlternatives": {
+          "type": "boolean",
+          "default": true,
+          "description": "Include swap tips and higher-scoring catalog products in reports."
+        },
+        "ingredientGuard.labelLocale": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "he"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "Detect from the label's script (Hebrew text enables the Hebrew table)",
+            "English rules only",
+            "English + Hebrew vocabulary table"
+          ],
+          "markdownDescription": "Label language. Extra languages are JSON tables in `pipeline/ingredientguard/locale_tables/` that map local terms to dataset aliases; they never change scoring rules."
+        },
+        "ingredientGuard.cache.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Reuse reports for identical requests. Key = SHA-256 of the full request (text, settings, dataset path) plus size/mtime signatures of the dataset and engine files. LLM errors/timeouts and barcode lookups are never cached."
+        },
+        "ingredientGuard.cache.maxEntries": {
+          "type": "number",
+          "default": 100,
+          "minimum": 0,
+          "description": "Maximum cached reports (least-recently-used eviction). 0 disables storage."
+        },
+        "ingredientGuard.diagnostics.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show diagnostics and hovers for `.ingredients` files, product JSON (`ingredients_text`) and Markdown ingredient blocks."
+        },
+        "ingredientGuard.diagnostics.runOn": {
+          "type": "string",
+          "enum": [
+            "save",
+            "type"
+          ],
+          "default": "save",
+          "description": "Re-analyze on open/save only, or also while typing (debounced)."
+        },
+        "ingredientGuard.engineTimeoutMs": {
+          "type": "number",
+          "default": 20000,
+          "minimum": 2000,
+          "description": "Maximum time for one engine run, including the optional LLM step."
+        },
+        "ingredientGuard.llm.provider": {
+          "type": "string",
+          "enum": [
+            "none",
+            "ollama",
+            "openai"
+          ],
+          "default": "none",
+          "markdownDescription": "Optional advisory layer. `ollama` = local Ollama; `openai` = any OpenAI-compatible endpoint. It never changes the score. Store API keys with **IngredientGuard: Set LLM API Key**, never in settings."
+        },
+        "ingredientGuard.llm.endpoint": {
+          "type": "string",
+          "default": "",
+          "description": "Base URL, e.g. http://localhost:11434 (Ollama) or https://host/v1 (OpenAI-compatible). Empty = provider default."
+        },
+        "ingredientGuard.llm.model": {
+          "type": "string",
+          "default": "",
+          "description": "Model name. Empty = llama3.2 for Ollama; required for OpenAI-compatible endpoints."
+        },
+        "ingredientGuard.llm.timeoutMs": {
+          "type": "number",
+          "default": 8000,
+          "minimum": 500,
+          "description": "Per-request timeout for the LLM layer. On timeout the deterministic report is still shown."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "bundle-pipeline": "node scripts/bundle-pipeline.mjs",
+    "vscode:prepublish": "npm run compile && npm run bundle-pipeline",
+    "test": "tsc -p tsconfig.test.json && node --test \"out-test/tests/extension/*.test.js\"",
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "~1.85.0",
+    "typescript": "~5.4.5"
+  }
+}

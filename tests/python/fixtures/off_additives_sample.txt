@@ -1,0 +1,14 @@
+# Minimal excerpt in Open Food Facts additives taxonomy format (for tests only)
+
+en:E322, Lecithins, lecithin
+additives_classes:en: en:emulsifier
+efsa_evaluation_overexposure_risk:en: en:no
+
+en:E330, Citric acid
+additives_classes:en: en:acidity-regulator, en:antioxidant
+
+en:E951, Aspartame
+additives_classes:en: en:sweetener
+efsa_evaluation_overexposure_risk:en: en:high
+
+en:Not an additive

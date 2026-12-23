@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ingredientguard"
+version = "0.1.0"
+description = "Explainable, dataset-grounded health scoring for packaged-food ingredient lists."
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+ingredientguard = "ingredientguard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ingredientguard*"]
+
+[tool.setuptools.package-data]
+ingredientguard = ["locale_tables/*.json"]

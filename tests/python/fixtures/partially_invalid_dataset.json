@@ -1,0 +1,12 @@
+{
+  "version": "fixture",
+  "ingredients": [
+    {"id": "ig:ok", "name": "okay ingredient", "nova": 1},
+    {"id": "ig:no-nova", "name": "no nova"},
+    {"id": "ig:bad-nova", "name": "bad nova", "nova": 7}
+  ],
+  "additives": [
+    {"code": "E330", "name": "citric acid", "risk": "low", "nova": 3},
+    {"code": "not-a-code", "name": "broken"}
+  ]
+}

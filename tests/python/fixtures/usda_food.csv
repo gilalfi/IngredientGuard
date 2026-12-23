@@ -1,0 +1,7 @@
+fdc_id,data_type,description,food_category_id,publication_date
+1001,foundation_food,"Wheat flour, whole-grain",20,2020-04-01
+1002,sr_legacy_food,"Apples, raw, with skin",9,2019-04-01
+1003,sr_legacy_food,"Oil, olive, salad or cooking",4,2019-04-01
+1004,sr_legacy_food,"Egg, whole, raw, fresh",1,2019-04-01
+1005,sr_legacy_food,"Butter, salted",1,2019-04-01
+9999,branded_food,"SUPER CRUNCH CEREAL",8,2021-01-01

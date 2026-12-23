@@ -1,0 +1,9 @@
+.vscode/**
+src/**
+scripts/**
+out-test/**
+node_modules/**
+**/*.map
+**/*.ts
+tsconfig*.json
+**/__pycache__/**

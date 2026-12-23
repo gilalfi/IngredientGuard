@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "tips": [
+    {"id": "trans_fat", "when": {"flag": "trans_fat"}, "tip": "Avoid partially hydrogenated oils and shortening; choose products made with non-hydrogenated oils or butter."},
+    {"id": "azo_dye", "when": {"flag": "azo_dye"}, "tip": "Prefer products colored with fruit or vegetable concentrates (beetroot, paprika, spirulina) over synthetic azo dyes."},
+    {"id": "high_risk_additive", "when": {"additive_risk": "high"}, "tip": "This product contains additives in IngredientGuard's high-concern tier; look for a version with a shorter, additive-free ingredient list."},
+    {"id": "added_sugar", "when": {"component": "added_sugars", "min_points": 6}, "tip": "Choose an unsweetened version and add fresh fruit, cinnamon or vanilla for sweetness."},
+    {"id": "artificial_sweetener", "when": {"flag": "artificial_sweetener"}, "tip": "If you are avoiding non-nutritive sweeteners, look for unsweetened products or ones sweetened lightly with fruit."},
+    {"id": "palm_oil", "when": {"flag": "palm_oil"}, "tip": "Look for products made with olive, rapeseed or sunflower oil instead of palm oil."},
+    {"id": "ultra_processed", "when": {"max_nova": 4}, "tip": "Ultra-processed markers detected (NOVA 4). Products with recognizable whole-food ingredients usually score better."},
+    {"id": "refined_grain", "when": {"flag": "refined_grain", "min_weight": 0.2}, "tip": "Swap refined flour for products whose first ingredient is a whole grain (whole wheat, oats, rye, brown rice)."},
+    {"id": "dairy_free", "when": {"flag": "dairy", "profile": "dairy_free_focus"}, "tip": "Dairy-free focus: try oat-, soy-, almond- or coconut-based alternatives with no added sugar."},
+    {"id": "low_coverage", "when": {"max_coverage": 0.7}, "tip": "Several ingredients could not be matched to the dataset; double-check the label or extend the dataset before relying on this score."}
+  ]
+}
