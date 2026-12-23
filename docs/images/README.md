@@ -1,7 +1,7 @@
 # Screenshots: Windows capture guide
 
-The main `README.md` shows the four dashboard screenshots below. The two hover cards still need to be captured.
-Their `<img>` lines are commented out in the README's *Screenshots* section.
+The main `README.md` shows the five screenshots below. Hover cards are shown in the README as their exact text
+(generated from `extension/src/hoverText.ts`) instead of images; capturing them is optional (§5–6).
 
 | File | Sample | Shows | Status |
 |---|---|---|---|
@@ -9,8 +9,9 @@ Their `<img>` lines are commented out in the README's *Screenshots* section.
 | `dashboard-alert.png` | `hebrew-hazelnut-cocoa-spread.ingredients` | Red **HIGH** sugar + palm-fat badge, grade D 42, Hebrew RTL rows | ✅ in README |
 | `dashboard-hebrew.png` | `hebrew-whole-wheat-crackers.ingredients` | Grade A 100, whole-food bonus, Hebrew locale synonyms | ✅ in README |
 | `ingredient-table.png` | `choco-sandwich-cookies.json` | Scrolled table: nested groups, `CLASS` rows, E-numbers, flags | ✅ in README |
-| `hover.png` | `hazelnut-cocoa-spread.json` | Hover card over `palm oil` with the Problems panel visible | ⏳ to capture |
-| `hover-unmatched.png` | `chewy-granola-bar.md` | Hover card over `sorbitol` showing UNMATCHED / "not guessed" | ⏳ to capture |
+| `alternatives.png` | `hazelnut-cocoa-spread.json` | Bottom of the panel: *Cleaner choices*, catalog products, fingerprint footer | ✅ in README |
+| `hover.png` | `hazelnut-cocoa-spread.json` | Hover card over `palm oil` with the Problems panel visible | optional (text in README) |
+| `hover-unmatched.png` | `chewy-granola-bar.md` | Hover card over `sorbitol` showing UNMATCHED / "not guessed" | optional (text in README) |
 
 **File names:** use lowercase `.png` with no spaces, exactly as listed. Windows ignores case, but GitHub and the
 VS Code Marketplace do not: `dashboard.PNG` shows up as a broken image when the README asks for `dashboard.png`.
@@ -54,12 +55,15 @@ grade **D 42/100** with the red **HIGH · Dominated by added sugar and refined/p
 Snip the header, badge, breakdown and the first Hebrew rows. Keep it about 1150 px wide: the README shows it
 at half width.
 
-## 4. `dashboard-hebrew.png` ✅
+## 4. `dashboard-hebrew.png` and `alternatives.png` ✅
 
 Open **`hebrew-whole-wheat-crackers.ingredients`** → `IngredientGuard: Analyze Ingredients`. Grade **A 100/100**
 with the green whole-food bonus. Snip the same area as above.
 
-## 5. `hover.png` ⏳
+For `alternatives.png`, open **`hazelnut-cocoa-spread.json`**, analyze, scroll to the bottom of the panel and snip
+from *Cleaner choices* down to the fingerprint footer.
+
+## 5. `hover.png` (optional)
 
 1. Open **`hazelnut-cocoa-spread.json`** and press **Ctrl+S** once so diagnostics are fresh.
 2. Open the Problems panel with **Ctrl+Shift+M** so IngredientGuard entries are visible at the bottom.
@@ -68,7 +72,7 @@ with the green whole-food bonus. Snip the same area as above.
    the estimated share. Capture the card, the JSON line and the Problems panel.
 5. Save as **`IngredientGuard\docs\images\hover.png`**.
 
-## 6. `hover-unmatched.png` ⏳
+## 6. `hover-unmatched.png` (optional)
 
 1. Open **`chewy-granola-bar.md`** and press **Ctrl+S** once.
 2. Start a **delayed snip (10 s)**, then hover **`sorbitol`** inside the ```` ```ingredients ```` block
@@ -81,9 +85,10 @@ with the green whole-food bonus. Snip the same area as above.
 
 ```powershell
 cd IngredientGuard
-dir docs\images\*.png   # the four ✅ files, plus hover.png and hover-unmatched.png once captured
+dir docs\images\*.png   # the five ✅ files, plus hover.png / hover-unmatched.png if captured
 ```
 
 Aim for PNG files about 1150–1800 px wide and under ~500 KB each (`tools/prepush_check.py` rejects files over 1 MB).
 
-Then tell the agent: **"Hover screenshots saved in docs/images — enable the hover slots in the README, commit and push."**
+If you capture the hover cards, tell the agent: **"Hover screenshots saved in docs/images — add them to the README
+next to the hover text, commit and push."**

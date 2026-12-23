@@ -99,12 +99,8 @@ More detail: [architecture](docs/architecture.md) (layer contracts, offset mappi
 <img src="docs/images/dashboard-alert.png" alt="Hebrew hazelnut cocoa spread: grade D 42/100 with a red HIGH sugar + fat dominance alert" width="410">
 <img src="docs/images/dashboard-hebrew.png" alt="Hebrew whole-wheat crackers: grade A 100/100 with the whole-food bonus" width="410">
 <img src="docs/images/ingredient-table.png" alt="Ingredient table: nested groups, CLASS rows, E-numbers, NOVA, flags and estimated share" width="410">
+<img src="docs/images/alternatives.png" alt="Cleaner choices tips and higher-scoring catalog products for the hazelnut cocoa spread" width="410">
 </p>
-
-<!-- HOVER SLOTS: capture per docs/images/README.md §5–6, then uncomment and add rows to the table below.
-<img src="docs/images/hover.png" alt="Hover card for palm oil" width="410">
-<img src="docs/images/hover-unmatched.png" alt="Hover card for an UNMATCHED ingredient" width="410">
--->
 
 | Screenshot | Sample | Shows |
 |---|---|---|
@@ -112,6 +108,30 @@ More detail: [architecture](docs/architecture.md) (layer contracts, offset mappi
 | Alert badge | `hebrew-hazelnut-cocoa-spread.ingredients` | Hebrew label (RTL) → red **HIGH** "dominated by added sugar and refined/palm fat (~58%)", grade D 42 |
 | Clean label | `hebrew-whole-wheat-crackers.ingredients` | Hebrew label → every ingredient matched via locale synonyms, whole-food bonus, grade A 100 |
 | Ingredient table | `choco-sandwich-cookies.json` | Nested sub-ingredients, `CLASS` rows such as *leavening*, E-numbers, per-ingredient NOVA, flags, estimated share |
+| Alternatives | `hazelnut-cocoa-spread.json` | *Cleaner choices* tips, higher-scoring catalog product, engine/dataset version and report fingerprint |
+
+**Hover cards.** Hovering an ingredient in a `.ingredients` file, product JSON or Markdown block shows a
+card like these (exact text produced by `extension/src/hoverText.ts` for the sample files):
+
+> **IngredientGuard** · `MATCHED` (exact · 100%)
+>
+> palm oil → **palm oil** (ig:palm\-oil)
+>
+> NOVA 2 · category: fat\_oil
+>
+> flags: `palm_oil` `refined_oil`
+>
+> Estimated share of product: ~25.0%
+
+<sub>`palm oil` in `hazelnut-cocoa-spread.json`</sub>
+
+> **IngredientGuard** · `UNMATCHED`
+>
+> sorbitol is not in the dataset. It was **not** guessed; a small uncertainty penalty applies.
+>
+> Nearest candidates (not applied): erythritol (0.56)
+
+<sub>`sorbitol` in `chewy-granola-bar.md`</sub>
 
 ## Quick start
 
