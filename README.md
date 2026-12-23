@@ -237,34 +237,18 @@ IngredientGuard/
 └── docs/                       architecture, scoring, datasets, performance, manual verification, images/
 ```
 
-## Publishing to GitHub
+## Publishing / forking
 
-**One placeholder to replace:** `YOUR_GITHUB_USERNAME` in `extension/package.json` → `repository.url`.
-It is the only configuration value that is not final. `npm run package` prints a reminder while it is
-present, and `python tools/prepush_check.py --release` fails on it. The README and `bundle-pipeline.mjs`
-only *mention* it.
+The canonical repository is `https://github.com/gilalfi/IngredientGuard`, and `extension/package.json`
+→ `repository.url` points there. If you fork or republish, change that URL to your own repository. If it
+is ever reset to the `YOUR_GITHUB_USERNAME` placeholder, `npm run package` prints a reminder and
+`python tools/prepush_check.py --release` fails.
 
-No remote is configured. Create an **empty** repository named `IngredientGuard` on GitHub (no README,
-license or .gitignore, since they already exist here), then:
-
-```bash
-cd IngredientGuard
-python tools/prepush_check.py          # audit the commit set: secrets, artifacts, large files
-git init -b main
-git add .
-git status --short                     # expect ~95 files; no .env, .venv/, node_modules/, out/, bundled/, *.vsix, *.sqlite
-git commit -m "Initial commit: IngredientGuard engine, VS Code extension, docs and tests"
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/IngredientGuard.git
-git push -u origin main
-```
-
-Then set the real URL in `extension/package.json` and commit it:
+Before every push, audit what git would commit (secrets, build artifacts, large files):
 
 ```bash
-# edit extension/package.json: "url": "https://github.com/<your-username>/IngredientGuard.git"
-python tools/prepush_check.py --release
-git commit -am "Set repository URL"
-git push
+python tools/prepush_check.py --release   # must print OK
+git status --short                        # no .env, .venv/, node_modules/, out/, bundled/, *.vsix, *.sqlite
 ```
 
 `extension/package-lock.json` is committed on purpose so CI's `npm ci` is reproducible.

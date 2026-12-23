@@ -7,7 +7,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_GITHUB_USERNAME/IngredientGuard.git",
+    "url": "https://github.com/gilalfi/IngredientGuard.git",
     "directory": "extension"
   },
   "engines": {
