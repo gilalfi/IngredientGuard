@@ -11,6 +11,7 @@ license = { text = "MIT" }
 dependencies = [
   "fastapi>=0.110",
   "uvicorn[standard]>=0.30",
+  "slowapi>=0.1.9",
   # The deterministic engine ships separately in `pipeline/`. In dev install
   # with `pip install -e ../../pipeline`; in deploy (PR W9) install both from
   # the repo so the two surfaces share the same bytes.

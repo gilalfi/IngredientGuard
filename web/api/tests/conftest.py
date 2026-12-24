@@ -18,6 +18,7 @@ def _web_api_deps_available() -> bool:
     return bool(
         importlib.util.find_spec("fastapi")
         and importlib.util.find_spec("httpx")
+        and importlib.util.find_spec("slowapi")
     )
 
 
@@ -32,21 +33,31 @@ if _web_api_deps_available():
     from fastapi.testclient import TestClient
 
     from app.config import WebConfig
+    from app.limiter import limiter
     from app.main import create_app
 
     REPO_ROOT = Path(__file__).resolve().parents[3]
     SAMPLES = REPO_ROOT / "data" / "samples"
     PRODUCTS = SAMPLES / "products"
 
+    @pytest.fixture(autouse=True)
+    def _reset_rate_limiter():
+        """slowapi's in-memory counters live on the shared Limiter; reset
+        them between tests so one case's bursts don't leak into the next."""
+        limiter.reset()
+        yield
+        limiter.reset()
+
     @pytest.fixture(scope="module")
     def web_config() -> WebConfig:
-        return WebConfig(dataset_path=SAMPLES)
+        # Loose rate limit so parity tests don't trip the limiter while
+        # running many back-to-back requests. The dedicated rate-limit
+        # tests build their own WebConfig with a tight limit.
+        return WebConfig(dataset_path=SAMPLES, rate_limit="10000/minute")
 
     @pytest.fixture(scope="module")
     def app_client(web_config: WebConfig):
         app = create_app(web_config)
-        # `with TestClient(app)` drives startup/shutdown, so the dataset is
-        # loaded exactly once per module (mirroring a real uvicorn worker).
         with TestClient(app) as client:
             yield client
 else:

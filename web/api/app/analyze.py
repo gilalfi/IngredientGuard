@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from ingredientguard.analyze import AnalysisOptions, analyze_text
@@ -25,6 +25,7 @@ from ingredientguard.matcher import DEFAULT_THRESHOLD
 from ingredientguard.scoring import HealthProfile
 
 from .config import MAX_REQUEST_BYTES
+from .limiter import dynamic_rate_limit, limiter  # noqa: F401 — decorator uses limiter
 
 
 router = APIRouter(prefix="/api")
@@ -40,7 +41,8 @@ class AnalyzeRequest(BaseModel):
 
 
 @router.post("/analyze")
-def analyze(req: AnalyzeRequest, request: Request):
+@limiter.limit(dynamic_rate_limit)
+def analyze(req: AnalyzeRequest, request: Request, response: Response):
     store = getattr(request.app.state, "store", None)
     if store is None:  # lifespan did not run yet or failed to load
         raise HTTPException(status_code=503, detail="dataset not loaded")
