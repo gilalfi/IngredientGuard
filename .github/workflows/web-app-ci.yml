@@ -1,0 +1,26 @@
+name: web-app
+
+# Scaffold workflow (ADR-0001 PR W1). The SvelteKit PWA lands in PR W5+;
+# this file exists so the path filter is already wired when the directory
+# starts receiving code, and so a review reviewing `web/app/**` triggers a
+# dedicated status check.
+
+on:
+  push:
+    paths:
+      - 'web/app/**'
+      - '.github/workflows/web-app-ci.yml'
+  pull_request:
+    paths:
+      - 'web/app/**'
+      - '.github/workflows/web-app-ci.yml'
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: scaffold notice
+        run: |
+          echo "web/app/ scaffold is empty; PR W5 populates this workflow."
+          test ! -f web/app/package.json || { echo "Found web/app/package.json; replace this workflow in PR W5."; exit 1; }

@@ -1,0 +1,2 @@
+# Snapshot directory for sanitized v_bi_* JSON (committed by tools/bi_snapshot.py).
+# This file keeps the directory tracked before the first snapshot lands.

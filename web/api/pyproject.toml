@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ingredientguard-web-api"
+version = "0.1.0"
+description = "Thin FastAPI wrapper around the IngredientGuard engine (ADR-0001)."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.30",
+  # The deterministic engine ships separately in `pipeline/`. In dev install
+  # with `pip install -e ../../pipeline`; in deploy (PR W9) install both from
+  # the repo so the two surfaces share the same bytes.
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4",
+  "httpx>=0.27",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
