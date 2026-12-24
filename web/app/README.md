@@ -1,45 +1,60 @@
 # IngredientGuard Web App
 
-SvelteKit PWA shell (ADR-0001, PR W5). English + Hebrew (RTL) layout,
-locale-switcher, and the build-time sync that pulls Hebrew ingredient
-terms from the Python pipeline so the frontend never maintains its own
-copy.
+SvelteKit PWA shell (ADR-0001, PRs W5–W6). English + Hebrew (RTL)
+layout, locale switcher, live analyze flow against the Python API, and
+a build-time sync that pulls Hebrew ingredient terms from the pipeline
+so the frontend never maintains its own copy.
 
-What this PR ships
-------------------
+What this ships
+---------------
 
-* SvelteKit 2 + Svelte 5 scaffold, static adapter.
-* `+layout.svelte` with locale switcher and `<html dir>` / `<html lang>`
-  sync.
-* Minimal i18n store (`src/lib/i18n/index.ts`) backed by `en.json` and
-  `he.json` bundles. Keys are parity-checked by `tests/unit/i18n.test.ts`.
-* `scripts/sync-locale-tables.mjs`: copies
-  `pipeline/ingredientguard/locale_tables/*.json` into
-  `src/lib/i18n/locale-tables/`. The destination is gitignored; the
-  pretest / prebuild hooks run the sync automatically.
-* `scripts/check-build-budget.mjs`: enforces the ADR-0001 budget of
-  **150 kB total gzipped JS** across the `build/` output. Runs after
-  every `npm run build`.
+* SvelteKit 2 + Svelte 5 scaffold, static adapter (Cloudflare Pages friendly).
+* Locale switcher (`<html dir>` / `<html lang>` sync, no FOUC in prod).
+* `$lib/api/analyze.ts` — fetch wrapper for `POST /api/analyze`, with
+  abort + timeout; `VITE_API_BASE` picks the backend URL.
+* `$lib/components/Report.svelte` — renders grade/score, alerts,
+  score breakdown, and ingredient lineage from the engine's report JSON.
+  No scoring logic lives here.
+* `scripts/sync-locale-tables.mjs` — build-time copy from
+  `pipeline/ingredientguard/locale_tables/`. Destination is gitignored.
+* `scripts/check-build-budget.mjs` — fails `npm run build` when total
+  gzipped JS exceeds 150 kB.
+* Vitest unit tests: i18n, RTL, analyze client (fetch mocked), Report
+  component rendering.
+* Playwright e2e: boots a real `uvicorn` + the SvelteKit dev server and
+  drives Chromium through the analyze flow (English + Hebrew RTL + error
+  path).
 
-What this PR does NOT ship (land in later PRs)
-----------------------------------------------
+What's still deferred
+---------------------
 
-* Any call to `/api/analyze` — this is a shell, not a working client (W6).
-* Chart rendering for the BI dashboard route (W7).
-* Service worker + install prompt + icon pack (W8).
-* Deploy config (Cloudflare Pages, custom domain, HTTPS) (W9).
+* `web/app/src/routes/dashboard/` consuming `/api/bi/*` (W7).
+* Service worker + install prompt + icon pack + Lighthouse budget (W8).
+* Deploy (Cloudflare Pages + custom domain + HTTPS) (W9).
 
-Local development
------------------
+Local dev
+---------
 
 ```bash
 cd web/app
 npm install
-npm run sync-locale-tables    # one-off; pretest/prebuild run this too
-npm run dev                    # http://localhost:5173
-npm test                       # vitest (unit + RTL smoke + sync integrity)
-npm run build                  # vite build + build-budget assertion
-npm run check                  # svelte-check / tsc
+
+# unit tests + sync-integrity + RTL smoke
+npm run sync-locale-tables
+npm test
+
+# live analyze: terminal 1 — boot the Python API
+cd ../api
+PYTHONPATH=../../pipeline:../../web/api \
+  python -m uvicorn app.main:create_app --factory --port 8765
+
+# terminal 2 — SvelteKit dev pointed at the dev API
+cd ../app
+VITE_API_BASE=http://127.0.0.1:8765 npm run dev
+
+# e2e (boots both servers automatically)
+npm run e2e:install   # one-off: downloads Chromium
+npm run e2e
 ```
 
 Boundary rules (enforced in CI)
@@ -47,7 +62,9 @@ Boundary rules (enforced in CI)
 
 * `pipeline/` may not import `web.*`
   (`tools/import_graph_check.py`).
-* The Hebrew locale table is sourced from `pipeline/` only; the frontend
+* Hebrew locale table is sourced from `pipeline/` only — the frontend
   copy is generated and gitignored.
-* Build-output gzipped JS stays under 150 kB total
+* Build output ≤ 150 kB gzipped JS total
   (`scripts/check-build-budget.mjs`).
+* No scoring logic in `web/app`: the UI is a thin display wrapper over
+  `/api/analyze` responses.
