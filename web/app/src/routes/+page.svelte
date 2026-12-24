@@ -1,13 +1,36 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { locale, t } from '$lib/i18n';
   import { analyze, type AnalyzeResult } from '$lib/api/analyze';
   import type { Report } from '$lib/api/types';
   import ReportView from '$lib/components/Report.svelte';
+  import RecentReports from '$lib/components/RecentReports.svelte';
+  import {
+    clearAll as clearHistory,
+    isSupported as historySupported,
+    listRecords,
+    putRecord,
+    toRecord,
+    type HistoryRecord,
+  } from '$lib/history/db';
 
   let text = '';
   let inflight = false;
   let error: string | null = null;
   let report: Report | null = null;
+  let recent: HistoryRecord[] = [];
+
+  onMount(async () => {
+    if (historySupported()) {
+      recent = await listRecords();
+    }
+  });
+
+  async function refreshRecent() {
+    if (historySupported()) {
+      recent = await listRecords();
+    }
+  }
 
   async function onSubmit(event: Event) {
     event.preventDefault();
@@ -24,6 +47,12 @@
       });
       if (result.ok) {
         report = result.report;
+        try {
+          await putRecord(toRecord(result.report));
+          await refreshRecent();
+        } catch {
+          // History failures must never block the analyze flow.
+        }
       } else {
         error = result.detail;
       }
@@ -32,9 +61,20 @@
     }
   }
 
-  function clearAll() {
+  function clearForm() {
     text = '';
     report = null;
+    error = null;
+  }
+
+  async function onClearHistory() {
+    await clearHistory();
+    await refreshRecent();
+  }
+
+  function openRecord(event: CustomEvent<HistoryRecord>) {
+    report = event.detail.report;
+    text = event.detail.input_text;
     error = null;
   }
 </script>
@@ -62,7 +102,7 @@
       <button
         type="button"
         class="secondary"
-        on:click={clearAll}
+        on:click={clearForm}
         disabled={inflight || (!text && !report && !error)}
         data-testid="analyze-clear"
       >
@@ -80,6 +120,12 @@
   {#if report}
     <ReportView {report} />
   {/if}
+
+  <RecentReports
+    records={recent}
+    on:open={openRecord}
+    on:clear={onClearHistory}
+  />
 </section>
 
 <style>

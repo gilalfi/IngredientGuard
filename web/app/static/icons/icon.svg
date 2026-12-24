@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="IngredientGuard">
+  <defs>
+    <!-- maskable-safe area: anything outside the central 80% circle may be cropped -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d4ed8"/>
+      <stop offset="1" stop-color="#2463eb"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- IG monogram, inside the safe zone -->
+  <g fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-weight="700">
+    <text x="256" y="312" font-size="236" text-anchor="middle" letter-spacing="-8">IG</text>
+  </g>
+  <!-- small accent mark -->
+  <circle cx="400" cy="150" r="18" fill="#4ade80"/>
+</svg>

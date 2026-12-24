@@ -2,11 +2,27 @@
   "name": "IngredientGuard",
   "short_name": "IngredientGuard",
   "description": "Explainable, dataset-grounded health scores for packaged-food ingredient lists.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#fafafa",
   "theme_color": "#2463eb",
-  "orientation": "any",
-  "icons": []
+  "lang": "en",
+  "dir": "auto",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/apple-touch-icon.svg",
+      "sizes": "180x180",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

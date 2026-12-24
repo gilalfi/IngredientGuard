@@ -1,10 +1,11 @@
 # IngredientGuard Web App
 
-SvelteKit PWA shell (ADR-0001, PRs W5–W7). English + Hebrew (RTL)
+SvelteKit PWA shell (ADR-0001, PRs W5–W8). English + Hebrew (RTL)
 layout, locale switcher, live analyze flow against the Python API, a
-`/dashboard` route consuming the committed `/api/bi/*` snapshots, and a
-build-time sync that pulls Hebrew ingredient terms from the pipeline so
-the frontend never maintains its own copy.
+`/dashboard` route consuming the committed `/api/bi/*` snapshots,
+offline-safe caching + installable PWA manifest, local "Recent" history
+in IndexedDB, and a build-time sync that pulls Hebrew ingredient terms
+from the pipeline so the frontend never maintains its own copy.
 
 What this ships
 ---------------
@@ -20,17 +21,33 @@ What this ships
   primitives (no external chart library) shared by `/dashboard`. Same
   shape as `tools/bi_dashboard.py`'s panels.
 * `/dashboard` — fetches `/api/bi/manifest` + each `v_bi_*` on mount;
-  renders six panels (daily analyses, cache-hit rate, coverage,
-  unmatched hotlist, score components, lineage-flow + dataset-quality
-  tables). Shows a per-panel "snapshot unavailable" banner on 404 and a
-  manifest banner surfacing the k-anonymity floor and redacted columns
-  the Python snapshot tool enforced.
+  renders six panels. Shows a per-panel "snapshot unavailable" banner on
+  404 and a manifest banner surfacing the k-anonymity floor and
+  redacted columns the Python snapshot tool enforced.
+* **PWA (W8)**: `static/icons/{icon,apple-touch-icon}.svg`,
+  `static/manifest.webmanifest` with maskable+any icons, theme/background
+  colours, and `apple-touch-icon` / `theme-color` meta tags in
+  `app.html`.
+* **Service worker (W8)**: `src/service-worker.ts` + pure cache rules in
+  `$lib/sw/cacheRules.ts`. Shell cache keyed on the SvelteKit build
+  version; non-2xx responses **never** enter the cache; `/api/analyze`
+  is network-only with an offline-fallback JSON response that the
+  existing `AnalyzeFailure` path handles; `/api/bi/*` is cache-first
+  with background revalidation (snapshots are immutable per generation).
+* **Local history (W8)**: `$lib/history/db.ts` stores the last 20
+  analyses in IndexedDB keyed by `report_fingerprint`. "Recent" list
+  under the form opens a prior report with one click; "Clear" wipes the
+  store. Nothing ever leaves the browser.
 * `scripts/sync-locale-tables.mjs` — build-time copy from
   `pipeline/ingredientguard/locale_tables/`. Destination is gitignored.
 * `scripts/check-build-budget.mjs` — fails `npm run build` when total
   gzipped JS exceeds 150 kB.
+* **Lighthouse CI (W8)** — `lighthouserc.cjs` asserts Performance ≥ 90
+  and Accessibility ≥ 95 on the built shell; Best-Practices and PWA are
+  tracked as warnings until W9 serves it over HTTPS.
 * Vitest unit tests: i18n, RTL, analyze client (fetch mocked), Report
-  component rendering.
+  component, SW cache rules, IndexedDB history store (via
+  `fake-indexeddb`), webmanifest integrity.
 * Playwright e2e: boots a real `uvicorn` + the SvelteKit dev server and
   drives Chromium through the analyze flow (English + Hebrew RTL + error
   path).
@@ -38,9 +55,8 @@ What this ships
 What's still deferred
 ---------------------
 
-* `web/app/src/routes/dashboard/` consuming `/api/bi/*` (W7).
-* Service worker + install prompt + icon pack + Lighthouse budget (W8).
-* Deploy (Cloudflare Pages + custom domain + HTTPS) (W9).
+* Deploy (Cloudflare Pages + custom domain + HTTPS) (**W9**).
+* Observability + uptime + alerting (**W10**).
 
 Local dev
 ---------
@@ -65,6 +81,9 @@ VITE_API_BASE=http://127.0.0.1:8765 npm run dev
 # e2e (boots both servers automatically)
 npm run e2e:install   # one-off: downloads Chromium
 npm run e2e
+
+# Lighthouse budget (needs a prior `npm run build`)
+npm run lhci
 ```
 
 Boundary rules (enforced in CI)
@@ -78,3 +97,8 @@ Boundary rules (enforced in CI)
   (`scripts/check-build-budget.mjs`).
 * No scoring logic in `web/app`: the UI is a thin display wrapper over
   `/api/analyze` responses.
+* Service worker never caches non-2xx responses, and `/api/analyze`
+  errors never leak into the cache
+  (`$lib/sw/cacheRules.ts` + unit tests).
+* PWA webmanifest's `icons[].src` paths point at files that actually
+  exist (`tests/unit/manifest_icons.test.ts`).

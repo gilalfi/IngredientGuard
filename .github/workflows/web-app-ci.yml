@@ -1,9 +1,9 @@
 name: web-app
 
-# Populated in ADR-0001 PR W5, extended with Playwright e2e in PR W6.
-# The e2e job boots a Python uvicorn against data/samples and a SvelteKit
-# dev server, then drives Chromium through the analyze flow. Scoring
-# parity is still enforced by the Python parity tests in web/api/tests/.
+# Populated in ADR-0001 PR W5, extended in PR W6 (Playwright e2e against
+# a live uvicorn + SvelteKit dev server) and PR W8 (Lighthouse CI perf +
+# accessibility budget on the built shell). Scoring parity is still
+# enforced by the Python parity tests in web/api/tests/.
 
 on:
   push:
@@ -61,10 +61,21 @@ jobs:
       - name: build (runs check-build-budget)
         run: npm run build
 
+      - name: Lighthouse CI (perf + a11y budget)
+        run: npm run lhci
+
       - name: upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: web/app/playwright-report/
+          retention-days: 7
+
+      - name: upload Lighthouse report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: web/app/.lighthouseci/
           retention-days: 7

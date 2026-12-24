@@ -14,6 +14,9 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# Lighthouse CI artifacts
+.lighthouseci/
+
 # Local env + vite caches.
 .env
 .env.local
