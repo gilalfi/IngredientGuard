@@ -24,7 +24,13 @@
 
 <div class="app" data-testid="app-root">
   <header class="app-header">
-    <h1>{$t('app.title')}</h1>
+    <div class="brand">
+      <h1>{$t('app.title')}</h1>
+      <nav class="app-nav" data-testid="app-nav">
+        <a href="/">{$t('nav.home')}</a>
+        <a href="/dashboard">{$t('nav.dashboard')}</a>
+      </nav>
+    </div>
     <LocaleSwitcher />
   </header>
 
@@ -58,9 +64,29 @@
     padding-bottom: 12px;
     margin-bottom: 20px;
   }
+  .app-header .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+  }
   .app-header h1 {
     margin: 0;
     font-size: 20px;
+  }
+  .app-nav {
+    display: flex;
+    gap: 12px;
+  }
+  .app-nav a {
+    color: #475569;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .app-nav a:hover {
+    background: #e2e8f0;
+    color: #0f172a;
   }
   .app-footer {
     margin-top: 32px;

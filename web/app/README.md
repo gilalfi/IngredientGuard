@@ -1,9 +1,10 @@
 # IngredientGuard Web App
 
-SvelteKit PWA shell (ADR-0001, PRs W5–W6). English + Hebrew (RTL)
-layout, locale switcher, live analyze flow against the Python API, and
-a build-time sync that pulls Hebrew ingredient terms from the pipeline
-so the frontend never maintains its own copy.
+SvelteKit PWA shell (ADR-0001, PRs W5–W7). English + Hebrew (RTL)
+layout, locale switcher, live analyze flow against the Python API, a
+`/dashboard` route consuming the committed `/api/bi/*` snapshots, and a
+build-time sync that pulls Hebrew ingredient terms from the pipeline so
+the frontend never maintains its own copy.
 
 What this ships
 ---------------
@@ -15,6 +16,15 @@ What this ships
 * `$lib/components/Report.svelte` — renders grade/score, alerts,
   score breakdown, and ingredient lineage from the engine's report JSON.
   No scoring logic lives here.
+* `$lib/charts/{LineChart,BarChart}.svelte` + `scale.ts` — inline-SVG
+  primitives (no external chart library) shared by `/dashboard`. Same
+  shape as `tools/bi_dashboard.py`'s panels.
+* `/dashboard` — fetches `/api/bi/manifest` + each `v_bi_*` on mount;
+  renders six panels (daily analyses, cache-hit rate, coverage,
+  unmatched hotlist, score components, lineage-flow + dataset-quality
+  tables). Shows a per-panel "snapshot unavailable" banner on 404 and a
+  manifest banner surfacing the k-anonymity floor and redacted columns
+  the Python snapshot tool enforced.
 * `scripts/sync-locale-tables.mjs` — build-time copy from
   `pipeline/ingredientguard/locale_tables/`. Destination is gitignored.
 * `scripts/check-build-budget.mjs` — fails `npm run build` when total
