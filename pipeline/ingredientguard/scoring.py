@@ -287,6 +287,26 @@ def score_leaves(leaves: list[ScoredLeaf], profile: HealthProfile) -> dict:
     return {"score": score, "grade": grade_for(score), "breakdown": components, "multiplier": mult, "alerts": alerts}
 
 
+def breakdown_row_from_component(component: dict) -> dict:
+    """Telemetry projection of a score-breakdown entry.
+
+    `cap_reached` is derived from the already-rounded `points` so this helper
+    does not need to run inside the scorer and the public report is unchanged.
+    Only called from the telemetry branch of analyze_text.
+    """
+    max_magnitude = float(component["max"])
+    points = float(component["points"])
+    enabled = bool(component.get("enabled", True))
+    cap_reached = enabled and (abs(points) + 0.05 >= max_magnitude)
+    return {
+        "component_key": component["key"],
+        "points": points,
+        "max_magnitude": max_magnitude,
+        "cap_reached": bool(cap_reached),
+        "reason_count": len(component.get("reasons", [])),
+    }
+
+
 def _alerts(matched: list[ScoredLeaf], load_leaves: list[ScoredLeaf], load_share: float, leaf_count: int) -> list[dict]:
     """Badges for patterns a single number can hide. Purely derived from the same deterministic data."""
     alerts = []

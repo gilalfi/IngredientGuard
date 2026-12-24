@@ -174,7 +174,48 @@ def run_request(req: dict) -> dict:
     if info.category:
         from .alternatives import normalize_category
         info.category = normalize_category(info.category)
-    return analyze_text(text, store, options, info, source)
+    telemetry_ctx = _telemetry_from_request(req.get("telemetry"))
+    return analyze_text(text, store, options, info, source, telemetry=telemetry_ctx)
+
+
+def _telemetry_from_request(spec: object) -> "object | None":
+    """Build a TelemetryContext from the request's optional `telemetry` block.
+
+    Absent or malformed -> None (silent no-op, preserving the CLI-silent-in-v1
+    contract). Never raises: a bad telemetry block must not break analysis.
+    """
+    if not isinstance(spec, dict):
+        return None
+    session_id = str(spec.get("session_id") or "").strip()
+    if not session_id:
+        return None
+    try:
+        from .telemetry.context import TelemetryContext
+        from .telemetry.sinks import StderrCollector
+    except Exception:
+        return None
+
+    def _as_int(value: object) -> int | None:
+        if value is None:
+            return None
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+
+    try:
+        return TelemetryContext(
+            collector=StderrCollector(),
+            session_id=session_id,
+            extension_version=str(spec.get("extension_version") or "unknown"),
+            capture_raw_text=bool(spec.get("capture_raw_text", False)),
+            trigger=str(spec.get("trigger") or "unknown"),
+            input_source=str(spec.get("input_source") or "unknown"),
+            cache_outcome=str(spec.get("cache_outcome") or "miss"),
+            spawn_latency_ms=_as_int(spec.get("spawn_latency_ms")),
+        )
+    except Exception:
+        return None
 
 
 def format_text(report: dict) -> str:

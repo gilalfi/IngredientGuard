@@ -20,4 +20,4 @@ ingredientguard = "ingredientguard.cli:main"
 include = ["ingredientguard*"]
 
 [tool.setuptools.package-data]
-ingredientguard = ["locale_tables/*.json"]
+ingredientguard = ["locale_tables/*.json", "telemetry/migrations/*.sql"]

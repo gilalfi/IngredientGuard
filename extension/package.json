@@ -78,6 +78,21 @@
         "command": "ingredientGuard.clearApiKey",
         "title": "Clear LLM API Key",
         "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.openBiDashboard",
+        "title": "Open BI Dashboard",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.clearTelemetry",
+        "title": "Clear Telemetry",
+        "category": "IngredientGuard"
+      },
+      {
+        "command": "ingredientGuard.exportTelemetry",
+        "title": "Export Telemetry",
+        "category": "IngredientGuard"
       }
     ],
     "menus": {
@@ -215,6 +230,28 @@
           "default": 8000,
           "minimum": 500,
           "description": "Per-request timeout for the LLM layer. On timeout the deterministic report is still shown."
+        },
+        "ingredientGuard.telemetry.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Opt-in local telemetry for the BI dashboard. Writes analysis, lineage and UI events to a SQLite file in the extension's global storage. Never leaves your machine. Off by default."
+        },
+        "ingredientGuard.telemetry.captureRawText": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Also store the raw and normalized ingredient text in telemetry rows. Off by default: only a SHA-256 hash of the raw token is kept, so unmatched terms can be counted without being recorded verbatim."
+        },
+        "ingredientGuard.telemetry.retentionDays": {
+          "type": "number",
+          "default": 90,
+          "minimum": 1,
+          "maximum": 3650,
+          "description": "Age at which telemetry rows are pruned on session start."
+        },
+        "ingredientGuard.telemetry.storePath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Absolute path to the telemetry SQLite file. Empty = `telemetry.sqlite` inside the extension's per-OS global storage directory."
         }
       }
     }

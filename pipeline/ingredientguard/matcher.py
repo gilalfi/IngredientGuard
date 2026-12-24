@@ -55,6 +55,33 @@ class MatchResult:
             "candidates": self.candidates,
         }
 
+    def to_lineage_fields(self) -> dict:
+        """Subset of match data used for telemetry lineage rows.
+
+        Only called from the telemetry branch of analyze_text, so regular
+        reports are byte-identical whether this helper exists or not.
+        """
+        entry = self.entry
+        nearest_id: str | None = None
+        nearest_distance: float | None = None
+        if self.status == UNMATCHED and self.candidates:
+            top = self.candidates[0]
+            nearest_id = top.get("id")
+            score = top.get("score")
+            if isinstance(score, (int, float)):
+                nearest_distance = round(1.0 - float(score), 4)
+        return {
+            "status": self.status,
+            "method": self.method,
+            "confidence": self.confidence if self.confidence else None,
+            "entry_id": entry.id if entry else None,
+            "entry_source": entry.source if entry else None,
+            "nova": entry.nova if entry else None,
+            "flags": list(entry.flags) if entry else None,
+            "nearest_candidate_entry_id": nearest_id,
+            "nearest_candidate_distance": nearest_distance,
+        }
+
 
 def similarity(a: str, b: str) -> float:
     direct = difflib.SequenceMatcher(None, a, b).ratio()

@@ -3,16 +3,34 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { pathSignature, ReportCache, reportCacheKey } from './cache';
 import { readSettings, Settings } from './config';
-import { defaultPythonCommands, EngineError, EngineRequest, runEngine } from './engine';
+import { defaultPythonCommands, EngineError, EngineRequest, EngineTelemetryMetadata, runEngine } from './engine';
 import type { ExtractedInput } from './input';
+import { emitUiEvent } from './telemetry/emit';
+import type { Telemetry } from './telemetry/collector';
 import type { Report } from './types';
 
 export const API_KEY_SECRET = 'ingredientGuard.llmApiKey';
 
+export interface AnalyzeContext {
+  /** What caused the analysis (palette command, diagnostics tick, …). */
+  trigger: string;
+}
+
+export interface EngineServiceDeps {
+  telemetry: Telemetry;
+  sessionId: string;
+  extensionVersion: string;
+  captureRawText: boolean;
+}
+
 export class EngineService {
   private readonly cache = new ReportCache();
 
-  constructor(private readonly context: vscode.ExtensionContext, private readonly output: vscode.OutputChannel) {}
+  constructor(
+    private readonly context: vscode.ExtensionContext,
+    private readonly output: vscode.OutputChannel,
+    private readonly deps: EngineServiceDeps,
+  ) {}
 
   clearCache(): { hits: number; misses: number; entries: number } {
     const stats = { hits: this.cache.hits, misses: this.cache.misses, entries: this.cache.size };
@@ -49,7 +67,7 @@ export class EngineService {
     return this.firstExisting([path.join(ext, 'bundled', 'data', 'samples'), path.join(ext, '..', 'data', 'samples')]);
   }
 
-  async analyze(input: ExtractedInput | { barcode: string }): Promise<Report> {
+  async analyze(input: ExtractedInput | { barcode: string }, context: AnalyzeContext): Promise<Report> {
     const settings = readSettings();
     const request: EngineRequest = {
       dataset: this.datasetPath(settings),
@@ -73,12 +91,25 @@ export class EngineService {
     }
     const apiKey = settings.llm.provider === 'none' ? undefined : await this.context.secrets.get(API_KEY_SECRET);
     const pipelinePath = this.pipelinePath(settings);
-    const run = () =>
+    const inputSource = 'barcode' in input ? 'barcode' : input.source;
+    const telemetryMetadata: EngineTelemetryMetadata = {
+      session_id: this.deps.sessionId,
+      extension_version: this.deps.extensionVersion,
+      capture_raw_text: this.deps.captureRawText,
+      trigger: context.trigger,
+      input_source: inputSource,
+      cache_outcome: 'miss',
+    };
+    const run = (cacheOutcome: 'miss' | 'in_flight_dedupe') =>
       runEngine(request, {
         pythonCommands: defaultPythonCommands(settings.pythonPath),
         pipelinePath,
         timeoutMs: settings.engineTimeoutMs,
         env: apiKey ? { INGREDIENTGUARD_LLM_API_KEY: apiKey } : undefined,
+        telemetry: {
+          metadata: { ...telemetryMetadata, cache_outcome: cacheOutcome },
+          onEvent: (event) => this.deps.telemetry.emit(event as never),
+        },
       });
     const started = Date.now();
     try {
@@ -93,9 +124,15 @@ export class EngineService {
           engineSignature: pathSignature(path.join(pipelinePath, 'ingredientguard')),
           hasApiKey: !!apiKey,
         });
-        ({ report, cached } = await this.cache.getOrCompute(key, run));
+        ({ report, cached } = await this.cache.getOrCompute(key, () => run('miss')));
       } else {
-        report = await run();
+        report = await run('miss');
+      }
+      if (cached) {
+        emitUiEvent(this.deps.telemetry, this.deps.sessionId, 'cache_hit', {
+          report_fingerprint: report.engine.fingerprint,
+          payload: { score: report.score, grade: report.grade, trigger: context.trigger, input_source: inputSource },
+        });
       }
       this.output.appendLine(
         `[${new Date().toISOString()}] ${report.input.source}: score ${report.score} (${report.grade}), ` +

@@ -17,6 +17,23 @@ export interface EngineRequest {
   locale?: string;
 }
 
+/** Fields the extension supplies to the Python telemetry branch; the engine
+ *  fills in `spawn_latency_ms` from the TS-measured OS spawn window. */
+export interface EngineTelemetryMetadata {
+  session_id: string;
+  extension_version: string;
+  capture_raw_text: boolean;
+  trigger: string;
+  input_source: string;
+  cache_outcome: string;
+}
+
+export interface EngineTelemetry {
+  metadata: EngineTelemetryMetadata;
+  /** Called once per `__IG_TELEMETRY__ ...` line parsed off stderr. */
+  onEvent: (event: Record<string, unknown>) => void;
+}
+
 export interface EngineOptions {
   /** Interpreter candidates tried in order until one launches (e.g. ["python3", "python"]). */
   pythonCommands: string[];
@@ -24,7 +41,13 @@ export interface EngineOptions {
   timeoutMs: number;
   /** Extra environment (e.g. the LLM API key from SecretStorage). Never passed on the command line. */
   env?: Record<string, string | undefined>;
+  /** When set, adds a `telemetry` block to the stdin request and parses the
+   *  prefixed telemetry lines out of stderr. Non-prefixed stderr is still
+   *  collected for error reporting. */
+  telemetry?: EngineTelemetry;
 }
+
+const TELEMETRY_STDERR_MARKER = '__IG_TELEMETRY__';
 
 export type EngineErrorKind = 'python-not-found' | 'timeout' | 'engine' | 'bad-output';
 
@@ -87,15 +110,38 @@ function runOnce(cmd: string, request: EngineRequest, options: EngineOptions): P
       }
     };
 
+    const spawnStart = Date.now();
     const child = spawn(cmd, ['-m', 'ingredientguard', 'analyze', '--stdin-json'], {
       env,
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
+    const spawnLatencyMs = Date.now() - spawnStart;
     const stdout: Buffer[] = [];
-    const stderr: Buffer[] = [];
+    const stderrLines: string[] = [];
+    let stderrBuffer = '';
     child.stdout.on('data', (d: Buffer) => stdout.push(d));
-    child.stderr.on('data', (d: Buffer) => stderr.push(d));
+    child.stderr.on('data', (d: Buffer) => {
+      stderrBuffer += d.toString('utf8');
+      let newlineIdx = stderrBuffer.indexOf('\n');
+      while (newlineIdx !== -1) {
+        const line = stderrBuffer.slice(0, newlineIdx);
+        stderrBuffer = stderrBuffer.slice(newlineIdx + 1);
+        if (options.telemetry && line.startsWith(`${TELEMETRY_STDERR_MARKER} `)) {
+          try {
+            const event = JSON.parse(line.slice(TELEMETRY_STDERR_MARKER.length + 1));
+            if (event && typeof event === 'object' && !Array.isArray(event)) {
+              options.telemetry.onEvent(event as Record<string, unknown>);
+            }
+          } catch {
+            // Malformed telemetry line: drop it; telemetry must not surface in user-facing errors.
+          }
+        } else {
+          stderrLines.push(line);
+        }
+        newlineIdx = stderrBuffer.indexOf('\n');
+      }
+    });
 
     const timer = setTimeout(() => {
       child.kill();
@@ -116,7 +162,8 @@ function runOnce(cmd: string, request: EngineRequest, options: EngineOptions): P
 
     child.on('close', (code) => {
       const out = Buffer.concat(stdout).toString('utf8').trim();
-      const errText = Buffer.concat(stderr).toString('utf8').trim();
+      const trailingStderr = stderrBuffer.trim();
+      const errText = [...stderrLines, trailingStderr].filter((l) => l.length > 0).join('\n').trim();
       finish(() => {
         if (code === 9009 || STORE_STUB_MARKERS.some((m) => errText.includes(m) || out.includes(m))) {
           reject(new EngineError('python-not-found', `'${cmd}' is not a working Python interpreter.`, 'Set ingredientGuard.pythonPath to a Python 3.10+ executable.'));
@@ -153,6 +200,9 @@ function runOnce(cmd: string, request: EngineRequest, options: EngineOptions): P
     child.stdin.on('error', () => {
       /* process exited early; reported via 'close' / 'error' */
     });
-    child.stdin.end(JSON.stringify(request), 'utf8');
+    const payload = options.telemetry
+      ? { ...request, telemetry: { ...options.telemetry.metadata, spawn_latency_ms: spawnLatencyMs } }
+      : request;
+    child.stdin.end(JSON.stringify(payload), 'utf8');
   });
 }

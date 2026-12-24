@@ -5,7 +5,14 @@ import { EngineError } from './engine';
 import { EngineService } from './engineService';
 import { hoverMarkdown } from './hoverText';
 import { extractFromDocument, ExtractedInput, toDocumentOffset } from './input';
+import type { Telemetry } from './telemetry/collector';
+import { emitUiEvent } from './telemetry/emit';
 import type { IngredientRow, Report } from './types';
+
+export interface DiagnosticsTelemetryDeps {
+  telemetry: Telemetry;
+  sessionId: string;
+}
 
 const SEVERITY: Record<Severity, vscode.DiagnosticSeverity> = {
   error: vscode.DiagnosticSeverity.Error,
@@ -28,7 +35,11 @@ export class DiagnosticsController implements vscode.Disposable, vscode.HoverPro
   private readonly disposables: vscode.Disposable[] = [];
   private warnedNoPython = false;
 
-  constructor(private readonly engine: EngineService, private readonly output: vscode.OutputChannel) {
+  constructor(
+    private readonly engine: EngineService,
+    private readonly output: vscode.OutputChannel,
+    private readonly telemetry: DiagnosticsTelemetryDeps,
+  ) {
     this.disposables.push(
       this.collection,
       vscode.workspace.onDidOpenTextDocument((d) => this.schedule(d, 0)),
@@ -89,11 +100,15 @@ export class DiagnosticsController implements vscode.Disposable, vscode.HoverPro
     }
     const version = doc.version;
     try {
-      const report = await this.engine.analyze(input);
+      const report = await this.engine.analyze(input, { trigger: 'diagnostics' });
       if (doc.version !== version || doc.isClosed) {
         return;
       }
       this.apply(doc, input, report);
+      emitUiEvent(this.telemetry.telemetry, this.telemetry.sessionId, 'diag_run', {
+        report_fingerprint: report.engine.fingerprint,
+        payload: { score: report.score, grade: report.grade },
+      });
     } catch (err) {
       this.clear(doc.uri);
       if (err instanceof EngineError && err.kind === 'python-not-found' && !this.warnedNoPython) {
@@ -143,6 +158,9 @@ export class DiagnosticsController implements vscode.Disposable, vscode.HoverPro
       return undefined;
     }
     const range = new vscode.Range(doc.positionAt(toDocumentOffset(input, hit.start)), doc.positionAt(toDocumentOffset(input, hit.end)));
+    emitUiEvent(this.telemetry.telemetry, this.telemetry.sessionId, 'hover_shown', {
+      report_fingerprint: cached.report.engine.fingerprint,
+    });
     return new vscode.Hover(new vscode.MarkdownString(hoverMarkdown(hit)), range);
   }
 

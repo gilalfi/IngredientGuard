@@ -92,6 +92,10 @@ More detail: [architecture](docs/architecture.md) (layer contracts, offset mappi
   sources, build a SQLite store, validate alias collisions.
 - **Zero runtime dependencies:** the engine is pure Python standard library; the extension has
   no npm runtime dependencies.
+- **Opt-in local telemetry** (off by default): when enabled, analyses, cache hits and dataset
+  lineage flow into a local SQLite store with a published `v_bi_*` view contract, feeding a
+  self-contained HTML BI dashboard (`tools/bi_dashboard.py`). No data leaves your machine.
+  Full schema, privacy model and Clear-Telemetry semantics in [docs/telemetry.md](docs/telemetry.md).
 
 ## Screenshots
 
@@ -249,14 +253,15 @@ use, copy `.env.example` to `.env` (git-ignored).
 ```
 IngredientGuard/
 ├── pipeline/ingredientguard/   Python engine: normalize, parser, locales (+ locale_tables/), store, matcher,
-│                               scoring, alternatives, llm, product_input, analyze, cli, ingest/
-├── extension/                  VS Code extension: commands, cache, webview, diagnostics, hover
+│                               scoring, alternatives, llm, product_input, analyze, cli, ingest/, telemetry/
+├── extension/                  VS Code extension: commands, cache, webview, diagnostics, hover, telemetry/
 ├── data/samples/               Curated dataset (124 ingredients, 80 additives), tips, 13 product fixtures (2 Hebrew)
 ├── tests/python/               pytest suites + ingest fixtures
 ├── tests/extension/            node:test suites (pure modules + engine integration)
 ├── tools/benchmark.py          Spawn/load/analyze timings, synthetic large datasets
+├── tools/bi_dashboard.py       Read-only HTML generator for the opt-in telemetry store
 ├── tools/prepush_check.py      Commit-set audit: secrets, artifacts, large files, URL placeholder
-└── docs/                       architecture, scoring, datasets, performance, manual verification, images/
+└── docs/                       architecture, scoring, datasets, performance, telemetry, manual verification, images/
 ```
 
 ## Publishing / forking
