@@ -1,26 +1,39 @@
 name: web-app
 
-# Scaffold workflow (ADR-0001 PR W1). The SvelteKit PWA lands in PR W5+;
-# this file exists so the path filter is already wired when the directory
-# starts receiving code, and so a review reviewing `web/app/**` triggers a
-# dedicated status check.
+# Populated in ADR-0001 PR W5. The shell has no backend calls yet, so this
+# job runs: sync the Hebrew locale table from pipeline/, vitest (unit +
+# RTL smoke + sync-integrity), svelte-check, build, and build-budget.
 
 on:
   push:
     paths:
       - 'web/app/**'
+      - 'pipeline/ingredientguard/locale_tables/**'
       - '.github/workflows/web-app-ci.yml'
   pull_request:
     paths:
       - 'web/app/**'
+      - 'pipeline/ingredientguard/locale_tables/**'
       - '.github/workflows/web-app-ci.yml'
 
 jobs:
-  placeholder:
+  checks-and-build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web/app
     steps:
       - uses: actions/checkout@v7
-      - name: scaffold notice
-        run: |
-          echo "web/app/ scaffold is empty; PR W5 populates this workflow."
-          test ! -f web/app/package.json || { echo "Found web/app/package.json; replace this workflow in PR W5."; exit 1; }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: install
+        run: npm install
+      - name: sync Hebrew locale table from pipeline/
+        run: npm run sync-locale-tables
+      - name: unit + RTL smoke tests
+        run: npm test
+      - name: type check
+        run: npm run check
+      - name: build (runs check-build-budget)
+        run: npm run build

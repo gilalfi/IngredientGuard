@@ -1,0 +1,14 @@
+{
+  "app.title": "IngredientGuard",
+  "app.tagline": "Explainable, dataset-grounded health scores for packaged-food ingredient lists.",
+  "nav.home": "Home",
+  "nav.about": "About",
+  "locale.switch_label": "Language",
+  "locale.en": "English",
+  "locale.he": "עברית",
+  "home.coming_soon": "The analyze surface lands in the next release.",
+  "home.placeholder_label": "Ingredient label",
+  "home.placeholder_example": "Ingredients: whole grain oats, honey, sea salt",
+  "footer.docs": "Documentation",
+  "footer.source": "Source"
+}

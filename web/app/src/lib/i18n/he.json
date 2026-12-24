@@ -1,0 +1,14 @@
+{
+  "app.title": "IngredientGuard",
+  "app.tagline": "ציון בריאות מוסבר ומבוסס דאטהסט לרשימות רכיבים של מוצרי מזון ארוזים.",
+  "nav.home": "בית",
+  "nav.about": "אודות",
+  "locale.switch_label": "שפה",
+  "locale.en": "English",
+  "locale.he": "עברית",
+  "home.coming_soon": "ממשק הניתוח יופיע במהדורה הבאה.",
+  "home.placeholder_label": "רשימת רכיבים",
+  "home.placeholder_example": "רכיבים: שיבולת שועל מלאה, דבש, מלח ים",
+  "footer.docs": "תיעוד",
+  "footer.source": "קוד מקור"
+}

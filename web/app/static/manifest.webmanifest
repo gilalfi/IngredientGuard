@@ -1,0 +1,12 @@
+{
+  "name": "IngredientGuard",
+  "short_name": "IngredientGuard",
+  "description": "Explainable, dataset-grounded health scores for packaged-food ingredient lists.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#2463eb",
+  "orientation": "any",
+  "icons": []
+}
