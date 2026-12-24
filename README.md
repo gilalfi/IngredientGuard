@@ -68,7 +68,8 @@ flowchart LR
 
 More detail: [architecture](docs/architecture.md) (layer contracts, offset mapping, error matrix) ·
 [scoring model](docs/scoring.md) (every formula and constant) · [datasets](docs/datasets.md) ·
-[performance & caching](docs/performance.md) · [manual verification](docs/manual-verification.md).
+[performance & caching](docs/performance.md) · [manual verification](docs/manual-verification.md) ·
+[deployment](docs/deploy.md) (Fly.io + Cloudflare Pages, no secrets in repo).
 
 ## Features
 

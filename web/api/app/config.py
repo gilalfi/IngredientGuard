@@ -2,12 +2,13 @@
 
 Settings are intentionally sparse: the API is stateless, so there is
 nothing to configure beyond "where is the dataset", "how big can a
-request body get", and "how fast can one IP ask us to analyze".
+request body get", "how fast can one IP ask us to analyze", and —
+added in W9 — "which origins can call /api/analyze from a browser".
 """
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 # 32 kB: enough for very long real labels (5-10× the longest sample) while
@@ -19,6 +20,11 @@ MAX_REQUEST_BYTES = 32 * 1024
 # token bucket refills at this rate. Tests pass a tighter config so they
 # don't have to blast hundreds of requests to trip the limiter.
 DEFAULT_RATE_LIMIT = "60/minute"
+
+# Default CORS allow-list. Empty in production means "no browser origin
+# is allowed to call /api/analyze" — curl / server-to-server still work.
+# Tests inject an explicit allow-list where they need CORS behaviour.
+DEFAULT_ALLOWED_ORIGINS: tuple[str, ...] = ()
 
 # Repo-relative fallbacks: let the API run locally without env vars so
 # tests stay hermetic.
@@ -33,6 +39,14 @@ class WebConfig:
     max_request_bytes: int = MAX_REQUEST_BYTES
     rate_limit: str = DEFAULT_RATE_LIMIT
     snapshots_dir: Path = _DEFAULT_SNAPSHOTS
+    allowed_origins: tuple[str, ...] = field(default_factory=lambda: DEFAULT_ALLOWED_ORIGINS)
+    csp_mode: str = "enforce"  # "enforce" | "report-only"
+
+
+def _parse_origins(raw: str | None) -> tuple[str, ...]:
+    if not raw:
+        return DEFAULT_ALLOWED_ORIGINS
+    return tuple(o.strip() for o in raw.split(",") if o.strip())
 
 
 def load_config() -> WebConfig:
@@ -50,9 +64,16 @@ def load_config() -> WebConfig:
     snapshots_env = os.environ.get("INGREDIENTGUARD_WEB_SNAPSHOTS_DIR")
     snapshots_dir = Path(snapshots_env) if snapshots_env else _DEFAULT_SNAPSHOTS
 
+    allowed = _parse_origins(os.environ.get("INGREDIENTGUARD_WEB_ORIGINS"))
+
+    csp_mode_raw = (os.environ.get("INGREDIENTGUARD_CSP_MODE") or "enforce").lower()
+    csp_mode = "report-only" if csp_mode_raw == "report-only" else "enforce"
+
     return WebConfig(
         dataset_path=dataset_path,
         max_request_bytes=max_bytes,
         rate_limit=rate_limit,
         snapshots_dir=snapshots_dir,
+        allowed_origins=allowed,
+        csp_mode=csp_mode,
     )

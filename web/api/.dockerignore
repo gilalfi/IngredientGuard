@@ -1,0 +1,47 @@
+# Keep the Docker build context small. These paths are resolved from the
+# repo root, matching the `dockerfile = "web/api/Dockerfile"` setup.
+
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Dev / editor
+.venv/
+.git/
+.github/
+.gitignore
+.DS_Store
+*.log
+
+# Extension surface — never needed by the API container
+extension/
+
+# Frontend surface — never needed by the API container
+web/app/
+
+# Tests + CI tooling: the deployed container only runs the server
+tests/
+web/api/tests/
+tools/
+
+# Docs + screenshots
+docs/
+README.md
+
+# Local build outputs
+build/
+dist/
+out/
+.pytest_cache/
+.lighthouseci/
+playwright-report/
+test-results/
+
+# Sample data variants we never ship into the API
+data/raw/
+data/build/
+
+# Env files — never, ever
+.env
+.env.*
+!.env.example

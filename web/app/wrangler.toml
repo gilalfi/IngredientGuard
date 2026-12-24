@@ -1,0 +1,22 @@
+# Cloudflare Pages deployment for the IngredientGuard Web App.
+#
+# Pages deploys a static directory; `pages_build_output_dir` tells
+# `wrangler pages deploy` where the built shell lives after
+# `npm run build` runs. All runtime env is set from the Pages dashboard
+# (Settings → Environment variables), not here — this file is committed.
+
+name = "ingredientguard-app"
+pages_build_output_dir = "build"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Local-dev hint; production routes/domain are managed in the Pages UI.
+# Custom domain setup lives in docs/deploy.md.
+
+[vars]
+# These are *public* build-time defaults. VITE_API_BASE must be set in
+# the Pages dashboard for production — this empty default makes the
+# compiled JS fall back to same-origin, which only works when the API
+# is reverse-proxied behind the same domain. Our deploy splits them, so
+# the dashboard value is non-empty in production.
+VITE_API_BASE = ""
