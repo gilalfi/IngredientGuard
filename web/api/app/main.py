@@ -12,9 +12,11 @@ Layers installed on top of the W3 MVP:
   * `GET /api/bi/{view}` with ETag / 304                           [W4]
   * CORS with a strict allow-list driven by config                 [W9]
   * HSTS + CSP + Permissions-Policy on /api/*                      [W9]
+  * structured JSON access log + `/readyz` observability           [W10]
 """
 from __future__ import annotations
 
+import time
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, Awaitable, Callable
 
@@ -33,6 +35,7 @@ from .analyze import router as analyze_router
 from .bi import router as bi_router
 from .config import WebConfig, load_config
 from .limiter import limiter, set_rate_limit
+from .logging_conf import configure_logging, install_access_log
 
 # Content-Security-Policy for /api/* responses. Everything the API serves
 # is JSON — no HTML, no inline scripts — so the policy is extremely
@@ -57,8 +60,11 @@ _HSTS = "max-age=31536000; includeSubDomains"
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     config: WebConfig = app.state.config
+    app.state.boot_at_monotonic = time.monotonic()
     app.state.store = DatasetStore.load(config.dataset_path)
+    app.state.ready = True
     yield
+    app.state.ready = False
     # Nothing to tear down — DatasetStore is in-memory, no connections.
 
 
@@ -125,6 +131,7 @@ def _install_cors(app: FastAPI, allowed_origins: tuple[str, ...]) -> None:
 
 def create_app(config: WebConfig | None = None) -> FastAPI:
     cfg = config or load_config()
+    configure_logging()
     app = FastAPI(
         title="IngredientGuard Web API",
         version=__version__,
@@ -134,17 +141,21 @@ def create_app(config: WebConfig | None = None) -> FastAPI:
         openapi_url=None,
     )
     app.state.config = cfg
+    app.state.ready = False
+    app.state.boot_at_monotonic = time.monotonic()
     set_rate_limit(cfg.rate_limit)
 
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-    # Middleware install order matters: last-added runs first. CORS must
-    # run before our security-header middleware so its OPTIONS short-
-    # circuit still inherits the hardening from the outer wrapper.
+    # Middleware install order matters: last-added runs first. The access
+    # log wraps everything so it sees the final status code. CORS must
+    # still run before security-header middleware so its OPTIONS short-
+    # circuit inherits the hardening from the outer wrapper.
     _install_body_size_guard(app, cfg.max_request_bytes)
     _install_security_headers(app, cfg.csp_mode)
     _install_cors(app, cfg.allowed_origins)
+    install_access_log(app)
 
     app.include_router(analyze_router)
     app.include_router(bi_router)
@@ -153,11 +164,23 @@ def create_app(config: WebConfig | None = None) -> FastAPI:
     def healthz() -> dict:
         store = getattr(app.state, "store", None)
         dataset_version = getattr(store, "version", None) if store is not None else None
+        boot = getattr(app.state, "boot_at_monotonic", time.monotonic())
         return {
             "status": "ok",
             "engine": ENGINE_NAME,
             "engine_version": __version__,
             "dataset_version": dataset_version,
+            "uptime_seconds": int(time.monotonic() - boot),
         }
+
+    @app.get("/readyz")
+    def readyz() -> Response:
+        """Shallow readiness: fails until lifespan.startup has loaded the
+        dataset. Separate from /healthz so a load balancer can tell apart
+        'alive but still booting' from 'alive and ready to serve'."""
+        ready = getattr(app.state, "ready", False)
+        if not ready:
+            return JSONResponse({"status": "starting"}, status_code=503)
+        return JSONResponse({"status": "ready"}, status_code=200)
 
     return app

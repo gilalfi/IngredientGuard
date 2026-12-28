@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { dir, locale, t } from '$lib/i18n';
   import LocaleSwitcher from '$lib/components/LocaleSwitcher.svelte';
+  import StatusIndicator from '$lib/components/StatusIndicator.svelte';
 
   // `document` is unavailable during prerender (adapter-static builds HTML
   // at build time). onMount runs only on the client, and the `dir`/`locale`
@@ -31,7 +32,10 @@
         <a href="/dashboard">{$t('nav.dashboard')}</a>
       </nav>
     </div>
-    <LocaleSwitcher />
+    <div class="header-actions">
+      <StatusIndicator />
+      <LocaleSwitcher />
+    </div>
   </header>
 
   <main class="app-main">
@@ -87,6 +91,11 @@
   .app-nav a:hover {
     background: #e2e8f0;
     color: #0f172a;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
   }
   .app-footer {
     margin-top: 32px;

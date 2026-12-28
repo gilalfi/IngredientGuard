@@ -192,3 +192,111 @@ curl -sSI https://ingredientguard.app/ | grep -Ei 'content-security-policy|stric
 If anything above returns a non-2xx or the wrong header, the step is
 reproducible locally — the same assertions run in CI against a
 hermetic `TestClient` (API) and `vitest`/LHCI (App).
+
+---
+
+## Observability (W10)
+
+### Structured logs
+
+* Every request emits one JSON record on stdout via the `ingredientguard.access` logger.
+* Fields: `ts`, `level`, `logger`, `msg`, `request_id`, `method`, `path`, `status`, `latency_ms`.
+* **Never** logged: request body, response body, headers, cookies, `Authorization`, API key, ingredient text.
+* Response surfaces `X-Request-Id` so a user report can be traced to a log line.
+* On a 5xx the record includes `exc` (stringified traceback) — the canary test in `tests/test_structured_logging.py` guarantees the body doesn't sneak in through the traceback either.
+
+### Readiness vs liveness
+
+| Probe | What it means | Who hits it |
+|---|---|---|
+| `GET /healthz` | Alive. Returns engine/dataset version + uptime. | Monitor, UI banner. |
+| `GET /readyz` | Dataset loaded + lifespan.startup complete. Returns 503 until ready. | Load balancer, the container orchestrator. |
+
+### UI banner
+
+`web/app`'s `<StatusIndicator>` in the header polls `/healthz` every 60 s (10 s backoff when `offline`). Three visual states driven only by probe outcome:
+
+| State | Dot | Trigger |
+|---|---|---|
+| `ok` | green | 200 with `status: "ok"` |
+| `degraded` | amber | any non-200 |
+| `offline` | red | fetch threw / timed out |
+
+No scoring data, no PII — the banner reads only the public `/healthz` payload (engine/dataset version + uptime).
+
+### Uptime monitors
+
+`web/api/monitors.yaml` declares the monitor shape (URL, interval, failure threshold) in a reproducible file. Paste into UptimeRobot / Better Stack / etc.; the monitor UI holds destination webhooks — this repo never does.
+
+The three monitors:
+
+1. `ingredientguard-api-health` — `/healthz` every 60 s, alert after 2 consecutive failures.
+2. `ingredientguard-api-ready` — `/readyz` every 60 s, alert after 3 consecutive failures.
+3. `ingredientguard-app-home` — `https://ingredientguard.app/` every 5 min.
+
+SLO targets (aspirational; breach → retro, not page): API 99.5 %, App 99.9 %, analyze P95 ≤ 400 ms.
+
+### Chaos drill — validate the alerting path
+
+Run once per release (or quarterly, whichever is sooner). This fires every monitor and the recovery path.
+
+**1. Fly machine kill (API-side chaos).**
+
+```bash
+# List machines
+flyctl machines list --app ingredientguard-api
+
+# Kill the primary machine. Fly health-checks + auto_start_machines=true
+# re-provision; the monitor should alert for ~2 probe intervals, then
+# send the recovery notification.
+flyctl machines stop <machine-id> --app ingredientguard-api
+
+# Verify:
+# - `ingredientguard-api-health` and `-ready` fire alerts within 2 min.
+# - `/readyz` from a local curl returns a 5xx or connection-refused.
+# - UI banner at https://ingredientguard.app flips to `degraded` / `offline`.
+# - Fly automatically restarts the machine (watch with `flyctl status`).
+# - `recovery` notification arrives within one probe interval.
+
+# If the re-provision didn't happen, restart manually:
+flyctl machines start <machine-id> --app ingredientguard-api
+```
+
+**2. Cloudflare Pages rollback drill (app-side chaos).**
+
+```text
+Pages dashboard → Deployments → previous good build → Rollback
+```
+
+- `ingredientguard-app-home` stays green (both builds serve 200).
+- Verify `curl -sSI https://ingredientguard.app/` returns the previous build's `Etag` for `/_app/immutable/*`.
+- Roll forward via **Retry build** or push a new commit.
+
+**3. Dataset regression drill (readiness isolation).**
+
+Deliberately set `INGREDIENTGUARD_DATASET=/nonexistent` on Fly and redeploy:
+
+```bash
+flyctl secrets set INGREDIENTGUARD_DATASET=/nonexistent --app ingredientguard-api
+flyctl deploy --app ingredientguard-api
+```
+
+- `/healthz` should keep returning 200 briefly (lifespan hasn't crashed yet), but the dataset load raises `DatasetError` and the container exits.
+- `ingredientguard-api-ready` alerts within 2 probe intervals.
+- The UI banner flips to `offline` (the API process is cycling) — the `ok` state only paper-covers a working `/healthz`.
+- Clean up:
+
+```bash
+flyctl secrets unset INGREDIENTGUARD_DATASET --app ingredientguard-api
+flyctl deploy --app ingredientguard-api
+```
+
+Each drill ends with a note in the release doc: `monitors fired: yes/no`, `recovery notified: yes/no`, `MTTR: N min`.
+
+### Log viewing
+
+Fly: `flyctl logs --app ingredientguard-api` streams stdout. Every line is JSON — pipe through `jq` for structured queries:
+
+```bash
+flyctl logs --app ingredientguard-api | jq -c 'select(.path == "/api/analyze" and .status >= 400)'
+```

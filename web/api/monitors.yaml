@@ -1,0 +1,48 @@
+# Uptime monitor configuration (reproducible, no secrets).
+#
+# This file is the *source of truth* for the monitor shape — paste the
+# values into the UI of your chosen monitor (UptimeRobot, Better Stack,
+# etc). API keys / webhook URLs stay in the monitor dashboard's secret
+# store, never here.
+#
+# Alerts fire to Slack / email / etc. — configure the destination in
+# the monitor UI. The chaos drill below validates that fire-path once
+# per release.
+
+monitors:
+  - name: ingredientguard-api-health
+    url: https://api.ingredientguard.app/healthz
+    method: GET
+    interval_seconds: 60
+    timeout_seconds: 10
+    expect_status: 200
+    # Alert after two consecutive failed probes (2 minutes at 60s
+    # interval). Keeps a single flaky probe from paging.
+    alert_after_failures: 2
+    # Recovery notification is useful — resolves auto-mute.
+    notify_on_recovery: true
+
+  - name: ingredientguard-api-ready
+    url: https://api.ingredientguard.app/readyz
+    method: GET
+    interval_seconds: 60
+    timeout_seconds: 10
+    expect_status: 200
+    alert_after_failures: 3
+    notify_on_recovery: true
+
+  - name: ingredientguard-app-home
+    url: https://ingredientguard.app/
+    method: GET
+    interval_seconds: 300
+    timeout_seconds: 15
+    expect_status: 200
+    alert_after_failures: 2
+    notify_on_recovery: true
+
+# Expected SLO (not enforced here — this is a doc). Breach triggers a
+# retro, not a page.
+slo:
+  api_availability: 99.5%  # over rolling 30d
+  app_availability: 99.9%
+  analyze_p95_latency_ms: 400
