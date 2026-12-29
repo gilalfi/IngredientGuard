@@ -27,19 +27,38 @@ from ..store import DatasetStore
 _PROP_RE = re.compile(r"^([a-z0-9_]+):([a-z]{2,3}):\s*(.*)$")
 _NAME_RE = re.compile(r"^([a-z]{2,3}|xx):\s*(.+)$")
 
-# (ancestor id or name keyword, category, nova, flags) — first match wins, so order matters.
+# (ancestor id or name keyword, category, nova, flags) — first match wins.
+#
+# Rule ordering is load-bearing: the most *specific* rule must appear
+# before any ancestor that would also match. Previously `olive-oil`
+# matched the generic `en:vegetable-oil-and-fat` rule and got a
+# `refined_oil` flag, which is wrong for cold-pressed oils. The
+# "specific first" block below pins known cold-pressed / whole-food
+# oils, trans-fat markers, and known refined sweeteners ahead of the
+# fallbacks. Keep new rules at the top of their tier.
 INGREDIENT_RULES: list[tuple[str, str, int, tuple[str, ...]]] = [
+    # --- Specific whole-food oils (must beat the generic vegetable-oil-and-fat rule)
+    ("en:extra-virgin-olive-oil", "fat_oil", 1, ("whole_food",)),
+    ("en:virgin-olive-oil", "fat_oil", 1, ("whole_food",)),
+    ("en:olive-oil", "fat_oil", 1, ("whole_food",)),
+    ("en:avocado-oil", "fat_oil", 1, ("whole_food",)),
+    ("en:coconut-oil", "fat_oil", 2, ()),                 # not refined, not whole-food
+    # --- Ultra-processed / trans-fat markers (keep first — name keyword beats ancestor)
     ("hydrogenated", "fat_oil", 4, ("trans_fat", "ultra_processed_marker")),
     ("en:modified-starch", "starch", 4, ("ultra_processed_marker",)),
     ("en:glucose-syrup", "sweetener", 4, ("added_sugar", "ultra_processed_marker")),
     ("en:glucose-fructose-syrup", "sweetener", 4, ("added_sugar", "ultra_processed_marker")),
+    ("en:high-fructose-corn-syrup", "sweetener", 4, ("added_sugar", "ultra_processed_marker")),
     ("en:maltodextrins", "sweetener", 4, ("added_sugar", "ultra_processed_marker")),
     ("en:dextrose", "sweetener", 4, ("added_sugar", "ultra_processed_marker")),
     ("en:flavouring", "flavoring", 4, ("ultra_processed_marker",)),
     ("en:protein-isolate", "protein", 4, ("ultra_processed_marker",)),
     ("en:whey", "dairy", 4, ("dairy", "ultra_processed_marker")),
+    # --- Palm (must beat vegetable-oil fallback)
     ("en:palm-oil-and-fat", "fat_oil", 2, ("palm_oil", "refined_oil")),
     ("en:palm-oil", "fat_oil", 2, ("palm_oil", "refined_oil")),
+    ("en:palm-kernel-oil", "fat_oil", 2, ("palm_oil", "refined_oil")),
+    # --- Sweeteners / dairy / salt
     ("en:sugar", "sweetener", 2, ("added_sugar",)),
     ("en:syrup", "sweetener", 3, ("added_sugar",)),
     ("en:honey", "sweetener", 1, ("added_sugar",)),
@@ -47,12 +66,17 @@ INGREDIENT_RULES: list[tuple[str, str, int, tuple[str, ...]]] = [
     ("en:butter", "dairy", 2, ("dairy",)),
     ("en:milk", "dairy", 1, ("dairy",)),
     ("en:salt", "salt", 2, ("sodium",)),
+    # --- Generic oil / fat fallbacks (must come AFTER olive/avocado/palm)
     ("en:vegetable-oil-and-fat", "fat_oil", 2, ("refined_oil",)),
     ("en:oil-and-fat", "fat_oil", 2, ("refined_oil",)),
-    ("en:starch", "starch", 2, ()),
-    ("en:flour", "grain", 1, ("refined_grain",)),
+    # --- Grains (whole-grain first; `en:flour` below is the refined fallback)
     ("en:whole-grain", "grain", 1, ("whole_grain",)),
+    ("en:whole-wheat-flour", "grain", 1, ("whole_grain",)),
+    ("en:oat", "grain", 1, ("whole_grain",)),
     ("en:cereal", "grain", 1, ("whole_grain",)),
+    ("en:flour", "grain", 1, ("refined_grain",)),
+    ("en:starch", "starch", 2, ()),
+    # --- Whole foods
     ("en:fruit", "fruit", 1, ("whole_food",)),
     ("en:vegetable", "vegetable", 1, ("whole_food",)),
     ("en:legume", "legume", 1, ("whole_food",)),
@@ -68,6 +92,24 @@ INGREDIENT_RULES: list[tuple[str, str, int, tuple[str, ...]]] = [
 COSMETIC_CLASSES = ("color", "colour", "emulsifier", "sweetener", "flavour-enhancer", "flavor-enhancer",
                     "thickener", "gelling", "glazing", "humectant", "bulking", "stabiliser", "stabilizer")
 RISK_MAP = {"en:high": "high", "en:moderate": "moderate", "en:no": "low"}
+
+# Flag derivation for additives keyed off the EFSA risk tier and the
+# additive class. `high_concern` surfaces in the UI's alerts path; the
+# others are categorical and feed into scoring.
+_ADDITIVE_RISK_FLAGS: dict[str, tuple[str, ...]] = {
+    "high": ("high_concern",),
+    "moderate": (),
+    "low": (),
+    "unrated": (),
+}
+_ADDITIVE_CLASS_FLAGS: dict[str, tuple[str, ...]] = {
+    "color": ("color",),
+    "colour": ("color",),
+    "sweetener": ("artificial_sweetener",),
+    "flavour-enhancer": ("flavor_enhancer",),
+    "flavor-enhancer": ("flavor_enhancer",),
+    "emulsifier": ("emulsifier",),
+}
 
 
 @dataclass
@@ -158,9 +200,35 @@ def ingredients_from_taxonomy(entries: list[TaxonomyEntry], lang: str = "en") ->
             continue
         lineage = {entry.id} | _ancestors(entry.id, by_id, cache)
         category, nova, flags = _classify(entry, lineage, names[0])
-        out.append({"id": entry.id, "name": names[0], "synonyms": names[1:], "category": category,
+        # Primary-language synonyms are the trailing names from `names`;
+        # Hebrew (he:) names come along as additional synonyms so the
+        # matcher can resolve Hebrew labels against an OFF-ingested
+        # dataset without a separate build step. Any locale can be
+        # added to `_EXTRA_SYNONYM_LANGS` later.
+        synonyms = list(names[1:])
+        for extra_lang in _EXTRA_SYNONYM_LANGS:
+            if extra_lang == lang:
+                continue
+            extras = entry.names.get(extra_lang) or []
+            synonyms.extend(e for e in extras if e)
+        # Deduplicate while preserving order so the primary language's
+        # synonyms stay first (the matcher uses position as a tiebreaker).
+        seen: set[str] = set()
+        deduped_synonyms = []
+        for syn in synonyms:
+            if syn not in seen:
+                seen.add(syn)
+                deduped_synonyms.append(syn)
+        out.append({"id": entry.id, "name": names[0], "synonyms": deduped_synonyms, "category": category,
                     "nova": nova, "flags": list(flags), "source": "openfoodfacts-taxonomy"})
     return out
+
+
+# Locales whose names get folded into the primary entry's `synonyms`
+# so a single OFF-derived dataset covers multi-script labels. Order
+# matters only for the position-based tie-break in the matcher; `he`
+# before other locales keeps the Hebrew path tight.
+_EXTRA_SYNONYM_LANGS: tuple[str, ...] = ("he", "xx")
 
 
 def additives_from_taxonomy(entries: list[TaxonomyEntry], lang: str = "en") -> list[dict]:
@@ -186,9 +254,20 @@ def additives_from_taxonomy(entries: list[TaxonomyEntry], lang: str = "en") -> l
         first_class = classes.split(",")[0].strip()
         function = first_class.split(":", 1)[-1].replace("-", " ") if first_class else "unknown"
         risk = RISK_MAP.get(entry.props.get("efsa_evaluation_overexposure_risk:en", "").strip(), "unrated")
-        nova = 4 if any(c in classes for c in COSMETIC_CLASSES) else 3
+        # High-risk EFSA additives are always nova 4 regardless of
+        # cosmetic class; cosmetic classes stay nova 4; others nova 3.
+        nova = 4 if risk == "high" or any(c in classes for c in COSMETIC_CLASSES) else 3
+        # Build flag list from the EFSA tier plus the primary additive
+        # class so the scoring engine can surface meaningful alerts
+        # ("artificial sweetener", "color", etc.) without re-parsing
+        # the function string.
+        flags: list[str] = list(_ADDITIVE_RISK_FLAGS.get(risk, ()))
+        class_token = first_class.split(":", 1)[-1] if first_class else ""
+        for extra in _ADDITIVE_CLASS_FLAGS.get(class_token, ()):
+            if extra not in flags:
+                flags.append(extra)
         out.append({"code": code, "name": rest[0] if rest else code, "synonyms": rest[1:], "function": function,
-                    "risk": risk, "nova": nova, "flags": [], "source": "openfoodfacts-taxonomy"})
+                    "risk": risk, "nova": nova, "flags": flags, "source": "openfoodfacts-taxonomy"})
     return out
 
 

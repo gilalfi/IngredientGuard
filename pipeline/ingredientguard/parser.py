@@ -287,6 +287,45 @@ def _conjunction_spans(text: str, s: int, e: int, normalized: str, ctx: LocaleCo
             return []  # "mono- and diglycerides", "mono and diglycerides"
         spans.append((prev, m.start()))
         prev = m.end()
+    if spans:
+        spans.append((prev, e))
+        trimmed = [_trim(text, a, b) for a, b in spans]
+        return [(a, b) for a, b in trimmed if a < b]
+    # Prefix-attached conjunctions (Hebrew "ו" in "סוכר ומלח"). Only
+    # split when the right-hand word, minus the prefix, is a known
+    # term — keeps compound terms like "חומרי טעם וריח" whole.
+    return _prefix_conjunction_spans(text, s, e, ctx)
+
+
+def _prefix_conjunction_spans(text: str, s: int, e: int, ctx: LocaleContext) -> list[tuple[int, int]]:
+    prefixes = ctx.prefix_conjunctions
+    if not prefixes:
+        return []
+    # Match `WHITESPACE<prefix><word_continuation>` — the prefix is
+    # the first char after whitespace, and the word continues for at
+    # least one more char so a bare `ו ` doesn't match.
+    alt = "|".join(re.escape(p) for p in sorted(set(prefixes), key=len, reverse=True))
+    pattern = re.compile(r"\s(" + alt + r")(\S+)")
+    spans: list[tuple[int, int]] = []
+    prev = s
+    for m in pattern.finditer(text, s, e):
+        prefix = m.group(1)
+        rest = m.group(2)
+        # Right-hand word normalised (strip any trailing punctuation).
+        right_word = rest
+        # Trim common trailing punctuation that parser produces mid-list.
+        while right_word and right_word[-1] in ".,;:()[]":
+            right_word = right_word[:-1]
+        if not ctx.has_term(normalize_text(right_word)):
+            continue
+        # Left-hand word must also be a known term, otherwise we are
+        # splitting mid-ingredient name (defensive).
+        left_text = text[prev:m.start()]
+        left_normalized = normalize_text(left_text).strip()
+        if not left_normalized or not ctx.has_term(left_normalized.split()[-1] if left_normalized.split() else ""):
+            continue
+        spans.append((prev, m.start()))
+        prev = m.start() + 1 + len(prefix)  # skip the leading space + prefix letter
     if not spans:
         return []
     spans.append((prev, e))

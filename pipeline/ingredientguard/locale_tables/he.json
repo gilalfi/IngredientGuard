@@ -1,11 +1,12 @@
 {
-  "_comment": "Hebrew label vocabulary (seed set). Values must be aliases that exist in the active dataset. Hebrew joins 'and' as a prefix letter (ו) rather than a separate word, so conjunctions is intentionally empty: splitting on the prefix would break terms such as 'חומרי טעם וריח'. Extend 'terms' as coverage grows.",
+  "_comment": "Hebrew label vocabulary (seed set). Values must be aliases that exist in the active dataset. Hebrew joins 'and' as a prefix letter (ו) attached to the following word. The parser only splits a prefix-ו when BOTH the left-hand token and the right-hand token (minus the prefix) are known terms/class_labels, so compound phrases like 'חומרי טעם וריח' stay whole. Extend 'terms' as coverage grows.",
   "name": "Hebrew",
   "detect": "[\\u0590-\\u05FF]",
   "label_prefixes": ["רכיבים", "רשימת רכיבים", "מרכיבים"],
   "statement_markers": ["עלול להכיל", "עשוי להכיל", "מכיל", "אלרגנים", "מיוצר במפעל"],
   "qualifiers": ["אורגני", "אורגנית", "אורגניים", "טבעי", "טבעית", "טרי", "טרייה", "קלוי", "קלויים", "מיובש", "מיובשים"],
   "conjunctions": [],
+  "prefix_conjunctions": ["ו"],
   "e_number_prefixes": [],
   "class_labels": {
     "מתחלב": "emulsifier", "מתחלבים": "emulsifier",

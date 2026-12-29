@@ -10,6 +10,10 @@ vocabulary the dataset already understands:
   statement_markers  allergen / "may contain" phrases that end the ingredient list
   qualifiers         marketing words removed as a fallback ("organic")
   conjunctions       standalone words that join two ingredients ("and")
+  prefix_conjunctions  prefix letters that mean "and" when attached to a known
+                     term (Hebrew "ו" in "סוכר ומלח" — split only if the right-
+                     hand word minus the prefix is already in `terms` / `class_labels`,
+                     so compound terms like "חומרי טעם וריח" stay whole)
   e_number_prefixes  extra spellings in front of E-number digits
 
 Locales never change scoring. They only add lookup variants, so an English label produces
@@ -42,6 +46,7 @@ class Locale:
     class_labels: dict[str, str] = field(default_factory=dict)
     qualifiers: tuple[str, ...] = ()
     conjunctions: tuple[str, ...] = ()
+    prefix_conjunctions: tuple[str, ...] = ()
     e_number_prefixes: tuple[str, ...] = ()
 
     @classmethod
@@ -69,6 +74,7 @@ class Locale:
             class_labels=norm_map(data.get("class_labels")),
             qualifiers=tuple(normalize_text(q) for q in str_tuple(data.get("qualifiers"))),
             conjunctions=str_tuple(data.get("conjunctions")),
+            prefix_conjunctions=str_tuple(data.get("prefix_conjunctions")),
             e_number_prefixes=str_tuple(data.get("e_number_prefixes")),
         )
 
@@ -118,6 +124,24 @@ class LocaleContext:
     @property
     def conjunctions(self) -> tuple[str, ...]:
         return tuple(c for loc in self.locales for c in loc.conjunctions)
+
+    @property
+    def prefix_conjunctions(self) -> tuple[str, ...]:
+        """Prefix letters that mean "and" when attached to a known term.
+        Parser-side check that strips the prefix and consults `has_term`."""
+        return tuple(dict.fromkeys(p for loc in self.locales for p in loc.prefix_conjunctions))
+
+    def has_term(self, normalized: str) -> bool:
+        """True when the normalised word is in any active locale's terms
+        or class_labels. Used by the parser's prefix-conjunction split
+        so a compound like "חומרי טעם וריח" stays whole (ריח isn't a
+        known term) while "סוכר ומלח" splits (both parts are known)."""
+        if not normalized:
+            return False
+        for loc in self.locales:
+            if normalized in loc.terms or normalized in loc.class_labels:
+                return True
+        return False
 
     @property
     def e_number_prefixes(self) -> tuple[str, ...]:

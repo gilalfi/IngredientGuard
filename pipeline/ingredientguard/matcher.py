@@ -153,15 +153,34 @@ def match_ingredient(
                 return MatchResult(MATCHED, method, 1.0 if i == 0 else 0.9, entry, code.lower())
 
     variants = _variants(node, parent, ctx)
-    for text, method in variants:
-        hit = store.resolve_alias(text)
-        if hit is None:
-            continue
-        entry, primary = hit
-        if method == "exact" and not primary:
-            method = "synonym"
-        confidence = 1.0 if method in ("exact", "synonym") else 0.95
-        return MatchResult(MATCHED, method, confidence, entry, text)
+
+    # Exact path. When the store exposes `batch_exact` (PostgresStore)
+    # resolve every variant in one round-trip; otherwise fall back to
+    # the per-variant `resolve_alias` path (DatasetStore / SQLite).
+    # Either way the FIRST matching variant in the declared variant
+    # order wins, so results stay byte-identical between backends.
+    if hasattr(store, "batch_exact"):
+        batch = store.batch_exact([t for t, _m in variants])
+        for text, method in variants:
+            hit = batch.get(text)
+            if hit is None:
+                continue
+            entry_id, primary = hit
+            entry = store.entries[entry_id]
+            if method == "exact" and not primary:
+                method = "synonym"
+            confidence = 1.0 if method in ("exact", "synonym") else 0.95
+            return MatchResult(MATCHED, method, confidence, entry, text)
+    else:
+        for text, method in variants:
+            hit = store.resolve_alias(text)
+            if hit is None:
+                continue
+            entry, primary = hit
+            if method == "exact" and not primary:
+                method = "synonym"
+            confidence = 1.0 if method in ("exact", "synonym") else 0.95
+            return MatchResult(MATCHED, method, confidence, entry, text)
 
     fuzzy_methods = ("exact", "qualifier_stripped", "singularized", "locale_synonym")
     candidates = _fuzzy_candidates(store, [t for t, m in variants if m in fuzzy_methods])
@@ -172,9 +191,33 @@ def match_ingredient(
 
 
 def _fuzzy_candidates(store: DatasetStore, queries: list[str]) -> list[dict]:
+    """Collect fuzzy candidates across a list of query variants.
+
+    When the store exposes `fuzzy_candidates(needle, threshold, limit)`
+    (PostgresStore), use it so the pg_trgm GIN index does the heavy
+    lifting. Falls back to the difflib-based pool scan that
+    DatasetStore has always used — producing the same ranking given
+    the same candidate set.
+    """
     best: dict[str, tuple[float, str]] = {}
+    use_store_api = hasattr(store, "fuzzy_candidates")
     for query in queries:
         if len(query.replace(" ", "")) < FUZZY_MIN_CHARS:
+            continue
+        if use_store_api:
+            # pg_trgm path. The score is already a similarity in [0, 1];
+            # we re-run `similarity` so DatasetStore- and
+            # PostgresStore-sourced rankings agree.
+            for alias, _entry_id, _trgm_score in store.fuzzy_candidates(  # type: ignore[attr-defined]
+                query, threshold=CANDIDATE_FLOOR, limit=10
+            ):
+                score = similarity(query, alias)
+                if score < CANDIDATE_FLOOR:
+                    continue
+                entry_id = store.aliases[alias][0]
+                current = best.get(entry_id)
+                if current is None or score > current[0] or (score == current[0] and alias < current[1]):
+                    best[entry_id] = (score, alias)
             continue
         pool = set(difflib.get_close_matches(query, store.fuzzy_names, n=10, cutoff=CANDIDATE_FLOOR))
         sorted_query = " ".join(sorted(query.split()))

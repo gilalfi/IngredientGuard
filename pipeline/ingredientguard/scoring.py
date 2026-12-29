@@ -179,7 +179,14 @@ class _Component:
 
 
 def _distinct(leaves: list[ScoredLeaf], predicate) -> list[ScoredLeaf]:
-    """First occurrence of each matched entry that satisfies `predicate` (label order)."""
+    """First occurrence of each matched entry that satisfies `predicate` (label order).
+
+    Used when we want one *reason row* per ingredient. For the
+    weight-sensitive components (added_sugars, fats, sugar_fat_load),
+    prefer `_aggregate_by_entry` so repeated references to the same
+    entry contribute their combined weight rather than only the first
+    occurrence's.
+    """
     seen: set[str] = set()
     out = []
     for leaf in leaves:
@@ -189,6 +196,44 @@ def _distinct(leaves: list[ScoredLeaf], predicate) -> list[ScoredLeaf]:
             continue
         seen.add(leaf.match.entry.id)
         out.append(leaf)
+    return out
+
+
+def _aggregate_by_entry(leaves: list[ScoredLeaf], predicate) -> list[ScoredLeaf]:
+    """Collapse multiple references to the same entry_id into one leaf
+    carrying the summed weight. Label order is preserved via the first
+    occurrence of each entry.
+
+    Load-bearing for the added-sugars rule and the sugar/fat-load
+    combined penalty. Previously a label like "sugar, cane sugar,
+    sugar" was being under-counted because `_distinct` kept only the
+    first `sugar` leaf and discarded the trailing one's weight.
+    """
+    representatives: dict[str, ScoredLeaf] = {}
+    extra_weight: dict[str, float] = {}
+    for leaf in leaves:
+        entry = leaf.match.entry
+        if entry is None or not predicate(leaf):
+            continue
+        if entry.id not in representatives:
+            representatives[entry.id] = leaf
+            extra_weight[entry.id] = 0.0
+        else:
+            extra_weight[entry.id] += leaf.weight
+    out: list[ScoredLeaf] = []
+    for entry_id, representative in representatives.items():
+        total_weight = representative.weight + extra_weight[entry_id]
+        if extra_weight[entry_id] == 0.0:
+            out.append(representative)
+        else:
+            # Build a new ScoredLeaf with the summed weight; the
+            # original node/match objects are shared (read-only).
+            out.append(ScoredLeaf(
+                node=representative.node,
+                match=representative.match,
+                weight=total_weight,
+                position=representative.position,
+            ))
     return out
 
 
@@ -217,7 +262,9 @@ def score_leaves(leaves: list[ScoredLeaf], profile: HealthProfile) -> dict:
 
     sugars = _Component("added_sugars", enabled=profile.flag_added_sugars,
                         note=None if profile.flag_added_sugars else "Disabled by profile (flagAddedSugars = false)")
-    sugar_leaves = _distinct(matched, lambda x: "added_sugar" in x.flags)
+    # Aggregate so repeated sugar references (e.g. "sugar, cane sugar,
+    # sugar") contribute their combined weight to the ~% share text.
+    sugar_leaves = _aggregate_by_entry(matched, lambda x: "added_sugar" in x.flags)
     for l in sugar_leaves:
         sugars.add(l, 4 + l.weight * 60, f"added sugar, ~{l.weight * 100:.0f}% est. share")
     first_scored = next((l for l in leaves if not l.neutral), None)
@@ -251,7 +298,7 @@ def score_leaves(leaves: list[ScoredLeaf], profile: HealthProfile) -> dict:
             load.add(l, load_points * l.weight / load_weight, f"~{l.weight / total_w * 100:.0f}% of a {load_share:.0%} sugar/fat load")
 
     nutrients = _Component("nutrient_flags")
-    for l in _distinct(matched, lambda x: "refined_grain" in x.flags):
+    for l in _aggregate_by_entry(matched, lambda x: "refined_grain" in x.flags):
         nutrients.add(l, l.weight * 12, f"refined grain, ~{l.weight * 100:.0f}% est. share")
     for l in _distinct(matched, lambda x: "sodium" in x.flags and x.match.entry.type == "ingredient"):
         nutrients.add(l, 2 + (3 if l.position < 3 else 0), "sodium source" + (" in top 3 ingredients" if l.position < 3 else ""))
