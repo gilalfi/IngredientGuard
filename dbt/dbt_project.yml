@@ -1,0 +1,31 @@
+name: ingredientguard
+version: 0.1.0
+config-version: 2
+
+profile: ingredientguard
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+# Gold tier schema layout. staging + intermediate live in _staging /
+# _intermediate so a consumer reading the catalog can tell marts apart
+# from pipeline internals.
+models:
+  ingredientguard:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: public
+      +materialized: table

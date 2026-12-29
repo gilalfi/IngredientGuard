@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: dim_ingredient
+    description: >
+      Canonical ingredient / additive row served by PostgresStore. Merged
+      from OFF, USDA, and the curated seed with documented precedence.
+    columns:
+      - name: entry_id
+        description: Stable id prefixed by source (`ig:`, `off:`, `usda:`) or E-number.
+        tests:
+          - not_null
+          - unique
+      - name: type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['ingredient', 'additive']
+      - name: name
+        tests:
+          - not_null
+      - name: nova
+        tests:
+          - accepted_values:
+              values: [1, 2, 3, 4]
+              quote: false
+      - name: source
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['curated', 'off', 'usda', 'merged']
+
+  - name: ingredient_alias
+    description: >
+      Exploded (alias, entry_id, is_primary) rows. Backed by a pg_trgm
+      GIN index for PostgresStore's fuzzy fallback.
+    columns:
+      - name: alias
+        tests:
+          - not_null
+          - unique
+      - name: entry_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_ingredient')
+              field: entry_id
+      - name: is_primary
+        tests:
+          - not_null
+
+sources:
+  - name: silver
+    description: Validated Silver-tier parquet loaded by the data-pipeline workflow.
+    tables:
+      - name: off_ingredients
+      - name: usda_foods
+  - name: curated
+    description: Hand-curated seed rows shipped with the repository.
+    tables:
+      - name: additives_seed

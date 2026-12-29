@@ -1,0 +1,141 @@
+name: data-pipeline
+
+# Scheduled Bronze -> Silver -> Gold pipeline. Runs weekly (and
+# on-demand) to refresh the Gold-tier Postgres served by PostgresStore.
+#
+# The engine itself (pipeline/ingredientguard/) is stdlib-only and
+# *never* needs this workflow to run. The default dataset path remains
+# directory / JSON / SQLite; the Postgres backend is an opt-in advanced
+# deployment.
+#
+# Secrets (set in repo Settings -> Secrets and variables -> Actions):
+#   POSTGRES_HOST / POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
+#
+# Nothing here is committed with a real value — profiles.yml.example in
+# dbt/ documents the shape only.
+
+on:
+  schedule:
+    # Sundays at 04:17 UTC — off-peak, avoids clashing with weekday deploys.
+    - cron: '17 4 * * 0'
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Stage to run (bronze, silver, gold, all)"
+        required: false
+        default: all
+        type: choice
+        options: [bronze, silver, gold, all]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-pipeline
+  cancel-in-progress: false
+
+jobs:
+  bronze:
+    name: Bronze (raw -> Parquet)
+    if: ${{ inputs.stage == 'bronze' || inputs.stage == 'all' || github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: install Bronze deps
+        run: python -m pip install "pandas>=2.2" "pyarrow>=16" "requests>=2.32"
+      - name: fetch OFF taxonomy + USDA FDC + convert to Parquet
+        env:
+          OFF_TAXONOMY_URL: https://static.openfoodfacts.org/data/taxonomies/ingredients.full.json
+          USDA_FDC_URL: https://fdc.nal.usda.gov/portal-data/external/bulkDownloads/FoodData_Central_foundation_food_json_2024-10-31.zip
+        run: |
+          python tools/ingest_bronze.py --out build/bronze
+      - name: upload Bronze parquet
+        uses: actions/upload-artifact@v4
+        with:
+          name: bronze
+          path: build/bronze/
+          retention-days: 14
+
+  silver:
+    name: Silver (Pandera validation)
+    needs: bronze
+    if: ${{ inputs.stage == 'silver' || inputs.stage == 'all' || github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: install Silver deps
+        run: python -m pip install "pandas>=2.2" "pyarrow>=16" "pandera[pandas]>=0.20"
+      - name: download Bronze artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bronze
+          path: build/bronze
+      - name: validate + transform to Silver
+        run: |
+          PYTHONPATH=pipeline python tools/silver_transform.py \
+            --in build/bronze --out build/silver
+      - name: upload Silver parquet
+        uses: actions/upload-artifact@v4
+        with:
+          name: silver
+          path: build/silver/
+          retention-days: 14
+
+  gold:
+    name: Gold (Postgres + dbt)
+    needs: silver
+    if: ${{ inputs.stage == 'gold' || inputs.stage == 'all' || github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: install Gold deps
+        run: |
+          python -m pip install \
+            "psycopg[binary]>=3.2" \
+            "dbt-core>=1.9" "dbt-postgres>=1.9" \
+            "pandas>=2.2" "pyarrow>=16"
+      - name: download Silver artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: silver
+          path: build/silver
+      - name: load Silver into Postgres (source-tier tables)
+        run: |
+          PYTHONPATH=pipeline python tools/load_silver_to_postgres.py \
+            --in build/silver
+      - name: dbt deps + run + test
+        working-directory: dbt
+        env:
+          DBT_PROFILES_DIR: ${{ runner.temp }}
+        run: |
+          mkdir -p "$DBT_PROFILES_DIR"
+          cp profiles.yml.example "$DBT_PROFILES_DIR/profiles.yml"
+          dbt deps
+          dbt run --target prod
+          dbt test --target prod
+
+      - name: smoke-test PostgresStore against the fresh Gold tier
+        run: |
+          PYTHONPATH=pipeline python -c "
+          from ingredientguard.postgres_store import PostgresStore
+          import os
+          dsn = f\"host={os.environ['POSTGRES_HOST']} user={os.environ['POSTGRES_USER']} password={os.environ['POSTGRES_PASSWORD']} dbname={os.environ['POSTGRES_DB']}\"
+          store = PostgresStore.load(dsn)
+          counts = store.counts()
+          print('postgres store loaded:', counts)
+          assert counts['ingredients'] + counts['additives'] > 100, 'Gold tier looks empty'
+          "

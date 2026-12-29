@@ -93,16 +93,39 @@ class LLMClient:
         if not self.config.model:
             raise LLMError("No LLM model configured (set ingredientGuard.llm.model or INGREDIENTGUARD_LLM_MODEL).")
 
-    def chat(self, system: str, user: str) -> str:
+    def chat(self, system: str, user: str, *, json_mode: bool = False) -> str:
+        """Round-trip a chat exchange against the configured endpoint.
+
+        ``json_mode`` asks the provider to constrain output to a JSON
+        object. Ollama uses ``format: "json"``; OpenAI-compatible
+        endpoints use ``response_format: {"type": "json_object"}``.
+        Providers that don't honour the flag still receive the prompt
+        intact — the caller should still parse defensively via
+        ``_extract_json`` since the engine must never trust LLM output.
+        """
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         base = self.config.endpoint.rstrip("/")
         if self.config.provider == "ollama":
-            payload = {"model": self.config.model, "messages": messages, "stream": False, "options": {"temperature": 0}}
+            payload: dict = {
+                "model": self.config.model,
+                "messages": messages,
+                "stream": False,
+                "options": {"temperature": 0},
+            }
+            if json_mode:
+                payload["format"] = "json"
             data = self.transport(f"{base}/api/chat", payload, {}, self.config.timeout_s)
             content = data["message"]["content"]
         else:
             headers = {"Authorization": f"Bearer {self.config.api_key}"} if self.config.api_key else {}
-            payload = {"model": self.config.model, "messages": messages, "temperature": 0, "max_tokens": 400}
+            payload = {
+                "model": self.config.model,
+                "messages": messages,
+                "temperature": 0,
+                "max_tokens": 400,
+            }
+            if json_mode:
+                payload["response_format"] = {"type": "json_object"}
             data = self.transport(f"{base}/chat/completions", payload, headers, self.config.timeout_s)
             content = data["choices"][0]["message"]["content"]
         if not isinstance(content, str):
@@ -200,7 +223,7 @@ def _suggest(client: LLMClient, unmatched: list[dict]) -> list[dict]:
          "candidates": [{"id": c["id"], "name": c["name"]} for c in u.get("candidates", [])]}
         for u in unmatched if u.get("candidates")
     ]
-    data = _extract_json(client.chat(SUGGEST_SYSTEM, json.dumps({"items": items}, ensure_ascii=False)))
+    data = _extract_json(client.chat(SUGGEST_SYSTEM, json.dumps({"items": items}, ensure_ascii=False), json_mode=True))
     allowed = {item["raw"]: {c["id"]: c["name"] for c in item["candidates"]} for item in items}
     out = []
     for s in data.get("suggestions", []) if isinstance(data.get("suggestions"), list) else []:

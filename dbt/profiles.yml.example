@@ -1,0 +1,27 @@
+# Copy this file to `~/.dbt/profiles.yml` (never commit the real one).
+# The data-pipeline CI job writes a profiles.yml at runtime from GitHub
+# Actions secrets; the committed copy is reference only.
+
+ingredientguard:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: ingredientguard
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: ingredientguard_dev
+      schema: public
+      threads: 4
+      sslmode: prefer
+    prod:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST') }}"
+      port: 5432
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: public
+      threads: 8
+      sslmode: require

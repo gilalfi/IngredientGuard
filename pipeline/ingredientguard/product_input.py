@@ -12,8 +12,34 @@ from . import __version__
 from .alternatives import normalize_category
 from .errors import InputError, NetworkError
 
-OFF_PRODUCT_URL = "https://world.openfoodfacts.org/api/v2/product/{code}.json?fields=product_name,ingredients_text,ingredients_text_en,categories_tags,categories"
-_TEXT_KEYS = ("ingredients_text_en", "ingredients_text", "ingredientsText", "ingredients")
+OFF_PRODUCT_URL = (
+    "https://world.openfoodfacts.org/api/v2/product/{code}.json"
+    "?fields=product_name,ingredients_text,ingredients_text_en,ingredients_text_he,"
+    "categories_tags,categories,nutriments,serving_size"
+)
+# Resolution order: prefer locale-specific fields over the generic one, and
+# the generic one over the raw list. `_text_he` is used by the Hebrew
+# locale table (`pipeline/ingredientguard/locale_tables/he.json`).
+_TEXT_KEYS = (
+    "ingredients_text_en",
+    "ingredients_text_he",
+    "ingredients_text",
+    "ingredientsText",
+    "ingredients",
+)
+
+# Subset of Open Food Facts `nutriments` we extract. Keeping the shape
+# explicit here (and nullable) keeps the storage layer and downstream
+# consumers from having to guard every key. All values are per-100g unless
+# `_serving` is appended in the key.
+_NUTRIMENT_KEYS = (
+    "energy-kj_100g", "energy-kcal_100g",
+    "fat_100g", "saturated-fat_100g", "trans-fat_100g",
+    "carbohydrates_100g", "sugars_100g",
+    "fiber_100g",
+    "proteins_100g",
+    "salt_100g", "sodium_100g",
+)
 _FENCE_RE = re.compile(r"```[ \t]*ingredients[ \t]*\r?\n(.*?)```", re.S | re.I)
 _LINE_RE = re.compile(r"^[ \t]*[*_]{0,2}ingredients?[*_]{0,2}[ \t]*:[ \t]*[*_]{0,2}[ \t]*(\S.*)$", re.I | re.M)
 _HEADING_RE = re.compile(r"^#{1,6}[ \t]*ingredients?[ \t]*\r?\n+((?:(?!#)[^\n]*\S[^\n]*\n?)+)", re.I | re.M)
@@ -24,6 +50,15 @@ class ProductInfo:
     name: str | None = None
     category: str | None = None
     barcode: str | None = None
+    # Per-100g nutrition values pulled from OFF `nutriments`. Only the
+    # keys listed in `_NUTRIMENT_KEYS` are extracted, and each value is
+    # kept as `float | None`. Not consumed by the deterministic scorer
+    # — surfaced for downstream display (reports, dashboards) and for
+    # the dbt marts layer.
+    nutriments: dict[str, float | None] | None = None
+    # Serving size string as printed on the label (e.g. "30 g (2 cookies)").
+    # Free-form — OFF does not enforce a unit, so we keep it verbatim.
+    serving_size: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -56,8 +91,47 @@ def product_from_json(obj) -> tuple[str, ProductInfo]:
         name=obj.get("product_name") or obj.get("name"),
         category=category,
         barcode=str(obj.get("code") or obj.get("barcode") or "") or None,
+        nutriments=_extract_nutriments(obj.get("nutriments")),
+        serving_size=_clean_serving_size(obj.get("serving_size") or obj.get("servingSize")),
     )
     return text, info
+
+
+def _extract_nutriments(raw: object) -> dict[str, float | None] | None:
+    """Pull the fixed `_NUTRIMENT_KEYS` subset out of OFF's `nutriments`.
+
+    Returns `None` when the input is missing or has no numeric values —
+    lets consumers render "no nutrition data" rather than an empty dict.
+    """
+    if not isinstance(raw, dict):
+        return None
+    out: dict[str, float | None] = {}
+    any_value = False
+    for key in _NUTRIMENT_KEYS:
+        value = raw.get(key)
+        if value is None:
+            out[key] = None
+            continue
+        if isinstance(value, (int, float)):
+            out[key] = float(value)
+            any_value = True
+            continue
+        if isinstance(value, str):
+            try:
+                out[key] = float(value)
+                any_value = True
+            except ValueError:
+                out[key] = None
+            continue
+        out[key] = None
+    return out if any_value else None
+
+
+def _clean_serving_size(raw: object) -> str | None:
+    if not isinstance(raw, str):
+        return None
+    trimmed = raw.strip()
+    return trimmed or None
 
 
 def text_from_markdown(markdown: str) -> str:
