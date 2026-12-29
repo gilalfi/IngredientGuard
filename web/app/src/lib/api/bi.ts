@@ -24,6 +24,65 @@ export const BI_VIEWS = [
 
 export type BiViewName = (typeof BI_VIEWS)[number];
 
+export const MARKET_VIEWS = [
+  'market_category_summary',
+  'market_top_offenders',
+] as const;
+
+export type MarketViewName = (typeof MARKET_VIEWS)[number];
+
+export interface MarketManifest {
+  schema_version: number;
+  generated_at: string;
+  source: string;
+  kind: string;
+  category_count: number;
+  product_count: number;
+  dataset_version: string;
+  moh_thresholds_per_100g: {
+    sugars_g: number;
+    salt_g: number;
+    saturated_fat_g: number;
+  };
+}
+
+export interface MarketCategory {
+  category: string;
+  product_count: number;
+  grade_counts: Record<'A' | 'B' | 'C' | 'D' | 'E', number>;
+  nova_counts: Record<'1' | '2' | '3' | '4', number>;
+  with_added_sugar: number;
+  with_palm_oil: number;
+  red_sticker_free_nova_4: number;
+}
+
+export interface MarketCategorySummary {
+  schema_version: number;
+  generated_at: string;
+  categories: MarketCategory[];
+  moh_thresholds?: {
+    sugars_100g: number;
+    salt_100g: number;
+    saturated_fat_100g: number;
+  };
+}
+
+export interface MarketOffender {
+  category: string;
+  product_name: string;
+  barcode: string | null;
+  score: number;
+  grade: string;
+  nova: number;
+  flags: string[];
+}
+
+export interface MarketTopOffenders {
+  schema_version: number;
+  generated_at: string;
+  offenders: MarketOffender[];
+}
+
 export interface Manifest {
   schema_version: number;
   generated_at: string;
@@ -166,5 +225,64 @@ export async function fetchDashboard(
     manifest: manifestResult.ok ? manifestResult.manifest : null,
     views,
     manifestError: manifestResult.ok ? undefined : manifestResult.detail,
+  };
+}
+
+
+// --------------------------------------------------- Market BI (public-catalogue)
+
+export type MarketManifestResult =
+  | { ok: true; manifest: MarketManifest }
+  | { ok: false; status: number; detail: string };
+
+export type MarketDataResult<T> =
+  | { ok: true; payload: T }
+  | { ok: false; status: number; detail: string };
+
+export async function fetchMarketManifest(signal?: AbortSignal): Promise<MarketManifestResult> {
+  try {
+    const resp = await fetchJson('/api/bi/market/manifest', signal);
+    if (!resp.ok) {
+      return { ok: false, status: resp.status, detail: `HTTP ${resp.status}` };
+    }
+    return { ok: true, manifest: (await resp.json()) as MarketManifest };
+  } catch (err) {
+    return { ok: false, status: 0, detail: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+async function fetchMarketJson<T>(view: MarketViewName, signal?: AbortSignal): Promise<MarketDataResult<T>> {
+  try {
+    const resp = await fetchJson(`/api/bi/market/${view}`, signal);
+    if (!resp.ok) {
+      return { ok: false, status: resp.status, detail: `HTTP ${resp.status}` };
+    }
+    return { ok: true, payload: (await resp.json()) as T };
+  } catch (err) {
+    return { ok: false, status: 0, detail: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/** Fetch the Market BI manifest + both payloads in parallel, returning
+ *  `null` for any 404 so the dashboard renders per-panel fallbacks.
+ */
+export async function fetchMarketBI(
+  signal?: AbortSignal,
+): Promise<{
+  manifest: MarketManifest | null;
+  manifestError?: string;
+  categorySummary: MarketCategorySummary | null;
+  topOffenders: MarketTopOffenders | null;
+}> {
+  const [manifest, summary, offenders] = await Promise.all([
+    fetchMarketManifest(signal),
+    fetchMarketJson<MarketCategorySummary>('market_category_summary', signal),
+    fetchMarketJson<MarketTopOffenders>('market_top_offenders', signal),
+  ]);
+  return {
+    manifest: manifest.ok ? manifest.manifest : null,
+    manifestError: manifest.ok ? undefined : manifest.detail,
+    categorySummary: summary.ok ? summary.payload : null,
+    topOffenders: offenders.ok ? offenders.payload : null,
   };
 }

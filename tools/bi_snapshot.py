@@ -118,6 +118,7 @@ def build_manifest(
     *,
     store_path: Path,
     generated_at: str,
+    kind: str = "user-telemetry",
 ) -> dict:
     dataset_version: str | None = None
     quality_rows = snapshots.get("v_bi_dataset_quality") or []
@@ -133,6 +134,7 @@ def build_manifest(
         "generated_at": generated_at,
         "source": store_path.name,  # don't leak the full path
         "schema_version": 1,
+        "kind": kind,
         "dataset_version": dataset_version,
         "k_anonymity_floor": K_ANONYMITY_FLOOR,
         "redacted_columns": sorted(REDACTED_COLUMNS),
@@ -170,6 +172,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         required=True,
         help="Output directory (snapshot JSON files + manifest.json are written here).",
     )
+    parser.add_argument(
+        "--public-catalog",
+        action="store_true",
+        help=(
+            "Tag the manifest as a public-catalogue source (e.g. OFF Israel seeded via "
+            "tools/seed_public_snapshots.py) so the frontend can tell apart Market BI "
+            "from user-telemetry Data Observability. Strict redaction and the "
+            "`occurrences >= 5` k-anonymity floor still apply — the flag never "
+            "relaxes privacy."
+        ),
+    )
     args = parser.parse_args(argv)
 
     store_path = Path(args.store).resolve()
@@ -179,7 +192,13 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     snapshots = build_snapshots(store_path)
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    manifest = build_manifest(snapshots, store_path=store_path, generated_at=generated_at)
+    kind = "public-catalog" if args.public_catalog else "user-telemetry"
+    manifest = build_manifest(
+        snapshots,
+        store_path=store_path,
+        generated_at=generated_at,
+        kind=kind,
+    )
     written = write_snapshots(out_dir, snapshots, manifest)
     total_rows = sum(len(rows) for rows in snapshots.values())
     print(
