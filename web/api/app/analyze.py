@@ -14,12 +14,19 @@ The returned payload is the engine's report dict with one Sprint-3
 addition: `moh_labels` lists any Israel-MoH 2026 red-sticker thresholds
 the product crosses (sugar / salt / saturated-fat per 100 g or 100 mL).
 Absent entirely when the product carries no usable nutriments.
+
+Note: this module intentionally does NOT use ``from __future__ import
+annotations``. The ``@limiter.limit`` decorator from slowapi wraps the
+route handler, and older FastAPI releases (<0.130) read string
+annotations as unresolved ``ForwardRef``s on wrapped functions —
+silently reclassifying the Pydantic body model as a query parameter
+and returning 422 for every valid POST. Keeping annotations as real
+objects at import time pins the ``req: AnalyzeRequest`` binding as a
+``Body()`` dependency regardless of FastAPI version.
 """
-from __future__ import annotations
+from typing import Annotated, Any
 
-from typing import Any
-
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Body, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ingredientguard.analyze import AnalysisOptions, analyze_text
@@ -91,7 +98,17 @@ def _compute_moh_labels(nutriments: dict | None) -> list[dict] | None:
 
 @router.post("/analyze")
 @limiter.limit(dynamic_rate_limit)
-def analyze(req: AnalyzeRequest, request: Request, response: Response):
+def analyze(
+    request: Request,
+    response: Response,
+    req: Annotated[AnalyzeRequest, Body()],
+):
+    # `req` is annotated with `Body()` explicitly because slowapi's
+    # `@limiter.limit` wraps this function, and older FastAPI releases
+    # (<0.130) occasionally mis-detect an un-annotated Pydantic model
+    # as a query parameter once the signature has been through a
+    # decorator. The explicit `Body()` keeps the contract identical
+    # across FastAPI versions.
     store = getattr(request.app.state, "store", None)
     if store is None:  # lifespan did not run yet or failed to load
         raise HTTPException(status_code=503, detail="dataset not loaded")
