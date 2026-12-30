@@ -93,5 +93,6 @@ sections 1–4 in a normal window. This exercises the *bundled* engine instead o
 
 ## 7. Screenshots
 
-Capture into `docs/images/` (see `docs/images/README.md` for names and framing), then uncomment the
-image lines in the main README.
+Capture into `docs/images/` (see `docs/images/README.md` for names and framing). The main README
+already references them by filename, so a fresh capture updates the rendered page as soon as it
+replaces the file on disk.

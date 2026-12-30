@@ -1,6 +1,6 @@
 # Deployment
 
-ADR-0001 PR W9. Splits the public surface across two providers:
+Per ADR-0001, the public surface is split across two providers:
 
 | Surface | Host | What it serves |
 |---|---|---|
@@ -132,9 +132,9 @@ Edit those files; `wrangler pages deploy` ships them with the build.
 
 ### Deploy from CI
 
-The `web-app-ci.yml` workflow already produces a build on every PR.
-Optional CD: add a Cloudflare Pages build hook URL as a GitHub Actions
-secret and curl it on push to `main`. Out of scope for this PR.
+The `web-app-ci.yml` workflow already produces a build on every pull
+request. Optional CD: add a Cloudflare Pages build hook URL as a GitHub
+Actions secret and curl it on push to `main`.
 
 ### Production invariants (pinned by tests)
 
@@ -195,7 +195,7 @@ hermetic `TestClient` (API) and `vitest`/LHCI (App).
 
 ---
 
-## Observability (W10)
+## Observability
 
 ### Structured logs
 

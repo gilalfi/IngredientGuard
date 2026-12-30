@@ -1,0 +1,969 @@
+[
+  {
+    "id": "en-001-oats-plain",
+    "lang": "en",
+    "category": "cereal",
+    "description": "Single-ingredient rolled oats",
+    "ingredients": "Rolled oats",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 2, "has_added_sugar": false, "has_palm_oil": false, "min_coverage": 1.0, "max_unmatched": 0}
+  },
+  {
+    "id": "en-002-brown-rice",
+    "lang": "en",
+    "category": "grain",
+    "description": "Plain brown rice",
+    "ingredients": "Brown rice",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 1, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-003-honey",
+    "lang": "en",
+    "category": "sweetener",
+    "description": "Pure honey — whole-food sweetener",
+    "ingredients": "Honey",
+    "expected": {"grade_in": ["A", "B", "C"], "nova_max_lte": 1, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-004-olive-oil",
+    "lang": "en",
+    "category": "oil",
+    "description": "Extra-virgin olive oil",
+    "ingredients": "Extra virgin olive oil",
+    "expected": {"grade_in": ["A", "B"], "nova_max_lte": 2, "has_palm_oil": false, "has_added_sugar": false}
+  },
+  {
+    "id": "en-005-whole-wheat-crackers",
+    "lang": "en",
+    "category": "bakery",
+    "description": "Short whole-grain cracker list",
+    "ingredients": "Whole wheat flour (60%), oats, olive oil, sea salt, yeast",
+    "expected": {"grade_in": ["A"], "score_gte": 90, "nova_max_lte": 2, "has_added_sugar": false, "flags_contain": ["whole_grain"], "min_coverage": 1.0, "max_unmatched": 0}
+  },
+  {
+    "id": "en-006-whole-grain-pita",
+    "lang": "en",
+    "category": "bakery",
+    "description": "Whole wheat pita",
+    "ingredients": "Whole wheat flour, water, sunflower oil, sugar, salt, yeast",
+    "expected": {"grade_in": ["A", "B"], "score_gte": 70, "nova_max_lte": 2, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-007-ww-sourdough",
+    "lang": "en",
+    "category": "bakery",
+    "description": "Whole-wheat sourdough",
+    "ingredients": "Whole wheat flour, water, yeast, sea salt",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 2, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-008-white-sandwich-bread",
+    "lang": "en",
+    "category": "bakery",
+    "description": "White sandwich bread with refined flour",
+    "ingredients": "Enriched wheat flour, water, sugar, sunflower oil, yeast, salt",
+    "expected": {"grade_in": ["B", "C"], "nova_max_lte": 2, "has_added_sugar": true, "flags_contain": ["refined_grain"], "min_coverage": 1.0}
+  },
+  {
+    "id": "en-009-natural-peanut-butter",
+    "lang": "en",
+    "category": "spread",
+    "description": "Just peanuts and a pinch of salt",
+    "ingredients": "Peanuts, salt",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 2, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-010-pure-peanut-butter",
+    "lang": "en",
+    "category": "spread",
+    "description": "Single-ingredient peanut butter",
+    "ingredients": "Peanuts",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 1, "has_added_sugar": false}
+  },
+  {
+    "id": "en-011-greek-yogurt",
+    "lang": "en",
+    "category": "dairy",
+    "description": "Plain Greek yogurt with live cultures",
+    "ingredients": "Pasteurized whole milk, cream, live cultures (S. thermophilus, L. bulgaricus)",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 1, "has_added_sugar": false, "flags_contain": ["dairy"], "min_coverage": 1.0}
+  },
+  {
+    "id": "en-012-strawberry-yogurt",
+    "lang": "en",
+    "category": "dairy",
+    "description": "Fruit yogurt with sugar",
+    "ingredients": "Pasteurized milk, strawberries (10%), sugar, live cultures",
+    "expected": {"grade_in": ["A", "B"], "score_gte": 70, "nova_max_lte": 2, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-013-granola-honey",
+    "lang": "en",
+    "category": "cereal",
+    "description": "Whole-grain granola sweetened with honey",
+    "ingredients": "Whole grain oats (56%), whole wheat flour, honey, sunflower oil, salt",
+    "expected": {"grade_in": ["A"], "score_gte": 85, "nova_max_lte": 2, "has_added_sugar": true, "flags_contain": ["whole_grain"], "min_coverage": 1.0}
+  },
+  {
+    "id": "en-014-date-almond-cookies",
+    "lang": "en",
+    "category": "snack",
+    "description": "Oat/date cookies sweetened with honey",
+    "ingredients": "Rolled oats, dates, almonds, cocoa powder, sunflower oil, honey, salt",
+    "expected": {"grade_in": ["A"], "score_gte": 85, "nova_max_lte": 2, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-015-chickpea-hummus",
+    "lang": "en",
+    "category": "spread",
+    "description": "Classic hummus",
+    "ingredients": "Chickpeas, water, sesame seeds, lemon juice, garlic, salt",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 2, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-016-pasta-durum",
+    "lang": "en",
+    "category": "grain",
+    "description": "Durum wheat pasta",
+    "ingredients": "Durum wheat semolina, water",
+    "expected": {"grade_in": ["A"], "score_gte": 90, "nova_max_lte": 1, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-017-strawberry-jam",
+    "lang": "en",
+    "category": "spread",
+    "description": "Fruit jam with sugar and pectin",
+    "ingredients": "Water, strawberries, sugar, lemon juice, pectin",
+    "expected": {"grade_in": ["A", "B"], "nova_max_lte": 3, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-018-plain-tomato-sauce",
+    "lang": "en",
+    "category": "sauce",
+    "description": "Basic tomato sauce",
+    "ingredients": "Tomatoes (85%), water, salt, sugar",
+    "expected": {"grade_in": ["A"], "score_gte": 90, "nova_max_lte": 2, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-019-rye-crispbread",
+    "lang": "en",
+    "category": "bakery",
+    "description": "Scandinavian whole-rye crispbread",
+    "ingredients": "Whole grain rye flour, water, yeast, salt",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 2, "has_added_sugar": false, "flags_contain": ["whole_grain"], "min_coverage": 1.0}
+  },
+  {
+    "id": "en-020-quinoa-blend",
+    "lang": "en",
+    "category": "grain",
+    "description": "Quinoa + brown rice blend",
+    "ingredients": "Quinoa, brown rice",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 1, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+
+  {
+    "id": "en-030-choco-sandwich-cookies",
+    "lang": "en",
+    "category": "snack",
+    "description": "Oreo-style ultra-processed cookies",
+    "ingredients": "Enriched wheat flour, sugar, palm oil, cocoa powder, high fructose corn syrup, salt, baking soda, soy lecithin (E322), vanillin",
+    "expected": {"grade_in": ["D", "E"], "score_lte": 50, "nova_estimate_eq": 4, "has_added_sugar": true, "has_palm_oil": true, "flags_contain": ["added_sugar", "palm_oil"], "min_coverage": 1.0}
+  },
+  {
+    "id": "en-031-hazelnut-cocoa-spread",
+    "lang": "en",
+    "category": "spread",
+    "description": "Nutella-style hazelnut cocoa spread",
+    "ingredients": "Sugar, palm oil, hazelnuts (13%), skimmed milk powder, cocoa powder, soy lecithin (E322), vanillin",
+    "expected": {"grade_in": ["D", "E"], "score_lte": 50, "has_added_sugar": true, "has_palm_oil": true, "flags_contain": ["palm_oil", "added_sugar"], "min_coverage": 1.0}
+  },
+  {
+    "id": "en-032-diet-cola",
+    "lang": "en",
+    "category": "beverage",
+    "description": "Sugary cola with artificial colour and caffeine",
+    "ingredients": "Carbonated water, sugar, high fructose corn syrup, phosphoric acid, caffeine, caramel color (E150), natural flavor",
+    "expected": {"grade_in": ["D", "E"], "score_lte": 50, "nova_estimate_eq": 4, "has_added_sugar": true, "flags_contain": ["added_sugar", "caffeine"]}
+  },
+  {
+    "id": "en-033-sweet-biscuit",
+    "lang": "en",
+    "category": "snack",
+    "description": "Generic sweet biscuit with refined grain and HFCS",
+    "ingredients": "Wheat flour, sugar, sunflower oil, cocoa powder, glucose syrup, salt, baking soda, soy lecithin (E322)",
+    "expected": {"grade_in": ["D", "E"], "score_lte": 55, "nova_estimate_eq": 4, "has_added_sugar": true, "flags_contain": ["added_sugar"]}
+  },
+  {
+    "id": "en-034-hard-candy",
+    "lang": "en",
+    "category": "candy",
+    "description": "Hard candy — sugar dominant",
+    "ingredients": "Sugar, glucose syrup, palm oil, cocoa powder, milk powder, soy lecithin (E322), flavoring",
+    "expected": {"grade_in": ["E"], "score_lte": 40, "has_added_sugar": true, "has_palm_oil": true, "flags_contain": ["added_sugar", "palm_oil"]}
+  },
+  {
+    "id": "en-035-choco-chip-cookie",
+    "lang": "en",
+    "category": "snack",
+    "description": "Chocolate-chip cookie with HFCS",
+    "ingredients": "Enriched wheat flour, sugar, palm oil, chocolate, high fructose corn syrup, egg, salt, baking soda",
+    "expected": {"grade_in": ["D", "E"], "score_lte": 55, "has_added_sugar": true, "has_palm_oil": true}
+  },
+  {
+    "id": "en-036-trans-fat-shortening",
+    "lang": "en",
+    "category": "bakery",
+    "description": "Hydrogenated-oil pastry — trans fat marker",
+    "ingredients": "Wheat flour, sugar, partially hydrogenated vegetable oil, high fructose corn syrup, salt, baking soda",
+    "expected": {"grade_in": ["D", "E"], "nova_estimate_eq": 4, "flags_contain": ["trans_fat"], "has_added_sugar": true}
+  },
+  {
+    "id": "en-037-processed-cheese-spread",
+    "lang": "en",
+    "category": "dairy",
+    "description": "Processed cheese spread (ultra-processed)",
+    "ingredients": "Cheese, whey powder, milk protein concentrate, modified starch, salt",
+    "expected": {"grade_in": ["C", "D", "E"], "nova_estimate_eq": 4, "has_added_sugar": false, "flags_contain": ["dairy", "ultra_processed_marker"]}
+  },
+  {
+    "id": "en-038-plant-protein-bar",
+    "lang": "en",
+    "category": "snack",
+    "description": "Protein isolate bar with maltodextrin",
+    "ingredients": "Soy protein isolate, maltodextrin, palm oil, cocoa powder, sugar, flavoring",
+    "expected": {"grade_in": ["D", "E"], "nova_estimate_eq": 4, "has_added_sugar": true, "has_palm_oil": true}
+  },
+  {
+    "id": "en-039-energy-drink",
+    "lang": "en",
+    "category": "beverage",
+    "description": "Caffeinated sugar drink",
+    "ingredients": "Water, sugar, glucose syrup, citric acid, caffeine, natural flavor",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "flags_contain": ["added_sugar", "caffeine"]}
+  },
+  {
+    "id": "en-040-margarine-spread",
+    "lang": "en",
+    "category": "spread",
+    "description": "Margarine with palm oil",
+    "ingredients": "Sunflower oil, palm oil, water, salt, soy lecithin (E322)",
+    "expected": {"grade_in": ["C", "D", "E"], "has_palm_oil": true, "flags_contain": ["palm_oil"]}
+  },
+
+  {
+    "id": "en-050-mid-cookie-oat",
+    "lang": "en",
+    "category": "snack",
+    "description": "Oat biscuit with brown sugar and honey — middle grade",
+    "ingredients": "Oat flour, wheat flour, brown sugar, sunflower oil, honey, raisins, cinnamon, salt",
+    "expected": {"grade_in": ["B", "C"], "score_gte": 50, "score_lte": 85, "nova_max_lte": 3, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-051-mid-choco-granola",
+    "lang": "en",
+    "category": "cereal",
+    "description": "Chocolate granola with palm oil — middle grade",
+    "ingredients": "Rolled oats, sugar, palm oil, cocoa powder, raisins, salt",
+    "expected": {"grade_in": ["B", "C", "D"], "has_added_sugar": true, "has_palm_oil": true, "flags_contain": ["palm_oil"]}
+  },
+  {
+    "id": "en-052-mid-whole-wheat-crackers-sweet",
+    "lang": "en",
+    "category": "snack",
+    "description": "Whole-wheat crackers with brown sugar",
+    "ingredients": "Whole wheat flour, brown sugar, sunflower oil, salt, yeast",
+    "expected": {"grade_in": ["A", "B"], "nova_max_lte": 2, "has_added_sugar": true, "flags_contain": ["whole_grain"]}
+  },
+  {
+    "id": "en-053-fruit-leather",
+    "lang": "en",
+    "category": "snack",
+    "description": "Apple-strawberry fruit leather",
+    "ingredients": "Apple puree, strawberry puree, apple juice concentrate, pectin, citric acid",
+    "expected": {"grade_in": ["A", "B"], "has_added_sugar": true}
+  },
+  {
+    "id": "en-054-oat-milk",
+    "lang": "en",
+    "category": "beverage",
+    "description": "Plain oat drink",
+    "ingredients": "Water, oats (10%), sunflower oil, salt",
+    "expected": {"grade_in": ["A", "B"], "nova_max_lte": 2, "has_added_sugar": false}
+  },
+  {
+    "id": "en-055-cheddar-cheese",
+    "lang": "en",
+    "category": "dairy",
+    "description": "Block cheddar",
+    "ingredients": "Pasteurized milk, salt, live cultures",
+    "expected": {"grade_in": ["A"], "flags_contain": ["dairy"], "has_added_sugar": false}
+  },
+
+  {
+    "id": "he-001-oats-plain",
+    "lang": "he",
+    "category": "cereal",
+    "description": "Hebrew rolled oats",
+    "ingredients": "רכיבים: שיבולת שועל, מים, מלח",
+    "expected": {"grade_in": ["A"], "score_gte": 90, "nova_max_lte": 2, "has_added_sugar": false, "min_coverage": 1.0, "max_unmatched": 0}
+  },
+  {
+    "id": "he-002-whole-wheat-pita",
+    "lang": "he",
+    "category": "bakery",
+    "description": "Hebrew whole-wheat pita",
+    "ingredients": "רכיבים: קמח חיטה מלא, מים, שמן זית, מלח ים, שמרים",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 2, "has_added_sugar": false, "min_coverage": 1.0, "max_unmatched": 0}
+  },
+  {
+    "id": "he-003-ww-crackers",
+    "lang": "he",
+    "category": "bakery",
+    "description": "Hebrew whole-wheat crackers (60% ww)",
+    "ingredients": "רכיבים: קמח חיטה מלא (60%), שיבולת שועל, שמן זית, מלח ים, שמרים",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "nova_max_lte": 2, "has_added_sugar": false, "flags_contain": ["whole_grain"]}
+  },
+  {
+    "id": "he-004-honey-spread",
+    "lang": "he",
+    "category": "spread",
+    "description": "Hebrew pure honey",
+    "ingredients": "רכיבים: דבש",
+    "expected": {"grade_in": ["A", "B", "C"], "has_added_sugar": true, "nova_max_lte": 1}
+  },
+  {
+    "id": "he-005-tahini-dates",
+    "lang": "he",
+    "category": "spread",
+    "description": "Date + sesame spread",
+    "ingredients": "רכיבים: תמרים, שומשום",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "he-006-pasteurized-milk",
+    "lang": "he",
+    "category": "dairy",
+    "description": "Hebrew plain milk",
+    "ingredients": "רכיבים: חלב",
+    "expected": {"grade_in": ["A"], "flags_contain": ["dairy"], "has_added_sugar": false}
+  },
+  {
+    "id": "he-007-butter",
+    "lang": "he",
+    "category": "dairy",
+    "description": "Hebrew butter",
+    "ingredients": "רכיבים: חמאה",
+    "expected": {"grade_in": ["A", "B"], "flags_contain": ["dairy"], "has_added_sugar": false}
+  },
+  {
+    "id": "he-010-vav-sugar-salt",
+    "lang": "he",
+    "category": "snack",
+    "description": "ו-prefix split: sugar AND salt",
+    "ingredients": "רכיבים: סוכר ומלח",
+    "expected": {"conjunction_split": true, "has_added_sugar": true, "flags_contain": ["added_sugar", "sodium"], "min_coverage": 1.0}
+  },
+  {
+    "id": "he-011-vav-sugar-almonds",
+    "lang": "he",
+    "category": "snack",
+    "description": "ו-prefix split: sugar AND almonds",
+    "ingredients": "רכיבים: סוכר ושקדים",
+    "expected": {"conjunction_split": true, "has_added_sugar": true, "min_coverage": 1.0, "max_unmatched": 0}
+  },
+  {
+    "id": "he-012-vav-rice-milk",
+    "lang": "he",
+    "category": "staple",
+    "description": "ו-prefix split: rice AND milk",
+    "ingredients": "רכיבים: אורז וחלב",
+    "expected": {"conjunction_split": true, "has_added_sugar": false, "flags_contain": ["dairy"], "min_coverage": 1.0}
+  },
+  {
+    "id": "he-013-vav-sesame-honey",
+    "lang": "he",
+    "category": "snack",
+    "description": "ו-prefix split: sesame AND honey",
+    "ingredients": "רכיבים: שומשום ודבש",
+    "expected": {"conjunction_split": true, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "he-014-vav-peanuts-almonds",
+    "lang": "he",
+    "category": "snack",
+    "description": "ו-prefix split: peanuts AND almonds",
+    "ingredients": "רכיבים: בוטנים ושקדים",
+    "expected": {"conjunction_split": true, "has_added_sugar": false, "min_coverage": 1.0, "max_unmatched": 0}
+  },
+  {
+    "id": "he-015-vav-triple",
+    "lang": "he",
+    "category": "snack",
+    "description": "Triple ו split: sugar AND salt AND yeast",
+    "ingredients": "רכיבים: סוכר ומלח ושמרים",
+    "expected": {"conjunction_split": true, "has_added_sugar": true, "min_coverage": 1.0}
+  },
+  {
+    "id": "he-016-vav-compound-kept-whole",
+    "lang": "he",
+    "category": "snack",
+    "description": "Compound 'חומרי טעם וריח' must NOT split on ו",
+    "ingredients": "רכיבים: חומרי טעם וריח, סוכר",
+    "expected": {"conjunction_split": false, "has_added_sugar": true}
+  },
+
+  {
+    "id": "he-020-nutella-he",
+    "lang": "he",
+    "category": "spread",
+    "description": "Hebrew hazelnut-cocoa spread (mirror of hebrew-hazelnut-cocoa-spread.ingredients)",
+    "ingredients": "רכיבים: סוכר, שמן דקלים, אגוזי לוז (13%), אבקת חלב רזה, אבקת קקאו, מתחלב (לציטין סויה), ונילין",
+    "expected": {"grade_in": ["D", "E"], "score_lte": 55, "has_added_sugar": true, "has_palm_oil": true, "flags_contain": ["palm_oil", "added_sugar"], "min_coverage": 1.0}
+  },
+  {
+    "id": "he-021-choco-cookies-he",
+    "lang": "he",
+    "category": "snack",
+    "description": "Hebrew choco-sandwich cookie",
+    "ingredients": "רכיבים: סוכר, קמח חיטה, שמן דקלים, אבקת קקאו, סירופ גלוקוזה, מלח, לציטין סויה",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "has_palm_oil": true, "flags_contain": ["added_sugar", "palm_oil"]}
+  },
+  {
+    "id": "he-022-hfcs-cola-he",
+    "lang": "he",
+    "category": "beverage",
+    "description": "Hebrew HFCS cola",
+    "ingredients": "רכיבים: מים, סוכר, סירופ תירס עתיר פרוקטוז, חומצת לימון",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "flags_contain": ["added_sugar"]}
+  },
+  {
+    "id": "he-023-maltodextrin-snack",
+    "lang": "he",
+    "category": "snack",
+    "description": "Hebrew ultra-processed with maltodextrin",
+    "ingredients": "רכיבים: קמח חיטה, סוכר, שמן דקלים, מלטודקסטרין, מלח, חומרי טעם וריח",
+    "expected": {"grade_in": ["D", "E"], "nova_estimate_eq": 4, "has_added_sugar": true, "has_palm_oil": true}
+  },
+  {
+    "id": "he-024-trans-fat-he",
+    "lang": "he",
+    "category": "bakery",
+    "description": "Hydrogenated fat Hebrew label",
+    "ingredients": "רכיבים: קמח חיטה, סוכר, שומן צמחי מוקשה, מלח, סודה לשתייה",
+    "expected": {"grade_in": ["D", "E"], "flags_contain": ["trans_fat"], "has_added_sugar": true}
+  },
+  {
+    "id": "he-025-modified-starch-snack",
+    "lang": "he",
+    "category": "snack",
+    "description": "Ultra-processed Hebrew snack with modified starch",
+    "ingredients": "רכיבים: תפוחי אדמה, שמן חמניות, מלח, עמילן מעובד, חומרי טעם וריח",
+    "expected": {"grade_in": ["B", "C", "D"], "flags_contain": ["ultra_processed_marker"], "has_added_sugar": false}
+  },
+  {
+    "id": "he-026-plain-yogurt-he",
+    "lang": "he",
+    "category": "dairy",
+    "description": "Plain Hebrew yogurt with cultures",
+    "ingredients": "רכיבים: חלב, שמנת, תרביות חיות",
+    "expected": {"grade_in": ["A"], "flags_contain": ["dairy"], "has_added_sugar": false}
+  },
+  {
+    "id": "he-027-tomato-paste",
+    "lang": "he",
+    "category": "sauce",
+    "description": "Hebrew tomato paste",
+    "ingredients": "רכיבים: עגבניות, מלח",
+    "expected": {"grade_in": ["A"], "score_gte": 90, "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "he-028-dates-sesame-bar",
+    "lang": "he",
+    "category": "snack",
+    "description": "Hebrew energy bar: dates + sesame + almonds",
+    "ingredients": "רכיבים: תמרים, שומשום, שקדים, קינמון",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "has_added_sugar": false, "flags_contain": ["whole_food"]}
+  },
+  {
+    "id": "he-029-olive-oil-he",
+    "lang": "he",
+    "category": "oil",
+    "description": "Hebrew olive oil",
+    "ingredients": "רכיבים: שמן זית",
+    "expected": {"grade_in": ["A", "B"], "has_palm_oil": false, "has_added_sugar": false}
+  },
+
+  {
+    "id": "he-030-sunflower-oil",
+    "lang": "he",
+    "category": "oil",
+    "description": "Hebrew refined sunflower oil",
+    "ingredients": "רכיבים: שמן חמניות",
+    "expected": {"grade_in": ["A", "B", "C"], "flags_contain": ["refined_oil"], "has_palm_oil": false}
+  },
+  {
+    "id": "he-031-brown-rice-plain",
+    "lang": "he",
+    "category": "grain",
+    "description": "Hebrew whole brown rice",
+    "ingredients": "רכיבים: אורז מלא",
+    "expected": {"grade_in": ["A"], "nova_max_lte": 1, "has_added_sugar": false, "flags_contain": ["whole_grain"]}
+  },
+  {
+    "id": "he-032-wheat-flour-plain",
+    "lang": "he",
+    "category": "staple",
+    "description": "Hebrew wheat flour (refined)",
+    "ingredients": "רכיבים: קמח חיטה",
+    "expected": {"grade_in": ["A", "B", "C"], "flags_contain": ["refined_grain"], "has_added_sugar": false}
+  },
+  {
+    "id": "he-033-salt-only",
+    "lang": "he",
+    "category": "seasoning",
+    "description": "Pure Hebrew salt",
+    "ingredients": "רכיבים: מלח ים",
+    "expected": {"grade_in": ["A", "B"], "flags_contain": ["sodium"], "has_added_sugar": false}
+  },
+  {
+    "id": "he-034-potatoes-plain",
+    "lang": "he",
+    "category": "vegetable",
+    "description": "Hebrew whole potatoes",
+    "ingredients": "רכיבים: תפוחי אדמה",
+    "expected": {"grade_in": ["A"], "has_added_sugar": false, "nova_max_lte": 1}
+  },
+  {
+    "id": "he-035-raisins-plain",
+    "lang": "he",
+    "category": "fruit",
+    "description": "Hebrew raisins",
+    "ingredients": "רכיבים: צימוקים",
+    "expected": {"grade_in": ["A"], "flags_contain": ["whole_food"], "has_added_sugar": false}
+  },
+
+  {
+    "id": "mix-001-en-label-with-hebrew-section",
+    "lang": "mixed",
+    "category": "snack",
+    "description": "Mixed label: Hebrew + E-number parenthetical",
+    "ingredients": "רכיבים: סוכר, שמן דקלים, אבקת קקאו, לציטין סויה (E322)",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "has_palm_oil": true}
+  },
+  {
+    "id": "mix-002-bilingual-oats",
+    "lang": "mixed",
+    "category": "cereal",
+    "description": "Bilingual ingredient list",
+    "ingredients": "Rolled oats; רכיבים: שיבולת שועל, מים, מלח",
+    "expected": {"grade_in": ["A"], "score_gte": 85, "has_added_sugar": false}
+  },
+  {
+    "id": "mix-003-e-number-only",
+    "lang": "en",
+    "category": "snack",
+    "description": "English list with multiple E-numbers",
+    "ingredients": "Sugar, water, glucose syrup, citric acid (E330), sodium benzoate (E211), tartrazine (E102), natural flavor",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true}
+  },
+  {
+    "id": "mix-004-english-with-hebrew-brand",
+    "lang": "mixed",
+    "category": "beverage",
+    "description": "English ingredient list with Hebrew brand prefix",
+    "ingredients": "קוקה: Carbonated water, sugar, caffeine, caramel color (E150)",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "flags_contain": ["caffeine"]}
+  },
+  {
+    "id": "mix-005-bilingual-whole-grain",
+    "lang": "mixed",
+    "category": "bakery",
+    "description": "Bilingual whole-grain bread",
+    "ingredients": "Whole wheat flour / קמח חיטה מלא, water / מים, sea salt / מלח ים, yeast / שמרים",
+    "expected": {"grade_in": ["A"], "has_added_sugar": false}
+  },
+
+  {
+    "id": "moh-001-sugar-crosses",
+    "lang": "en",
+    "category": "beverage",
+    "description": "MoH red sticker — sugar above 22.5 g/100mL",
+    "ingredients": "Water, sugar, high fructose corn syrup, natural flavor",
+    "nutriments": {"sugars_100g": 30.0, "salt_100g": 0.1, "saturated-fat_100g": 0.0},
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "moh_labels_contain": ["sugar"]}
+  },
+  {
+    "id": "moh-002-salt-crosses",
+    "lang": "en",
+    "category": "snack",
+    "description": "MoH red sticker — salt above 1.5 g/100g",
+    "ingredients": "Potatoes, sunflower oil, salt",
+    "nutriments": {"sugars_100g": 0.5, "salt_100g": 2.0, "saturated-fat_100g": 1.5},
+    "expected": {"moh_labels_contain": ["salt"]}
+  },
+  {
+    "id": "moh-003-satfat-crosses",
+    "lang": "en",
+    "category": "snack",
+    "description": "MoH red sticker — saturated fat above 5 g/100g",
+    "ingredients": "Palm oil, cocoa powder, sugar, soy lecithin (E322)",
+    "nutriments": {"sugars_100g": 15.0, "salt_100g": 0.1, "saturated-fat_100g": 20.0},
+    "expected": {"has_palm_oil": true, "moh_labels_contain": ["saturated_fat"]}
+  },
+  {
+    "id": "moh-004-all-three",
+    "lang": "en",
+    "category": "snack",
+    "description": "MoH — crosses all three thresholds",
+    "ingredients": "Sugar, palm oil, salt, milk powder, soy lecithin (E322)",
+    "nutriments": {"sugars_100g": 40.0, "salt_100g": 2.5, "saturated-fat_100g": 15.0},
+    "expected": {"moh_labels_contain": ["sugar", "salt", "saturated_fat"]}
+  },
+  {
+    "id": "moh-005-clean-nutriments",
+    "lang": "en",
+    "category": "bakery",
+    "description": "MoH — nutriments present but all clean",
+    "ingredients": "Whole wheat flour, water, yeast, salt",
+    "nutriments": {"sugars_100g": 2.5, "salt_100g": 1.0, "saturated-fat_100g": 0.5},
+    "expected": {"moh_labels_empty": true}
+  },
+  {
+    "id": "moh-006-no-nutriments",
+    "lang": "en",
+    "category": "cereal",
+    "description": "MoH — no nutriments supplied → labels should be none",
+    "ingredients": "Rolled oats",
+    "nutriments": {"energy-kcal_100g": 380},
+    "expected": {"moh_labels_none": true}
+  },
+  {
+    "id": "moh-007-sugar-exact-threshold",
+    "lang": "en",
+    "category": "beverage",
+    "description": "MoH — sugar exactly at 22.5 g (boundary inclusive)",
+    "ingredients": "Water, sugar, natural flavor",
+    "nutriments": {"sugars_100g": 22.5, "salt_100g": 0.0, "saturated-fat_100g": 0.0},
+    "expected": {"moh_labels_contain": ["sugar"]}
+  },
+  {
+    "id": "moh-008-salt-boundary-below",
+    "lang": "en",
+    "category": "snack",
+    "description": "MoH — salt just below 1.5 → clean",
+    "ingredients": "Corn, sunflower oil, salt",
+    "nutriments": {"sugars_100g": 0.1, "salt_100g": 1.49, "saturated-fat_100g": 0.5},
+    "expected": {"moh_labels_empty": true}
+  },
+  {
+    "id": "moh-009-hebrew-with-nutriments",
+    "lang": "he",
+    "category": "snack",
+    "description": "Hebrew label + MoH crossed nutriments",
+    "ingredients": "רכיבים: סוכר, שמן דקלים, אבקת קקאו, מלח",
+    "nutriments": {"sugars_100g": 35.0, "salt_100g": 1.6, "saturated-fat_100g": 12.0},
+    "expected": {"has_added_sugar": true, "has_palm_oil": true, "moh_labels_contain": ["sugar", "salt", "saturated_fat"]}
+  },
+  {
+    "id": "moh-010-sugar-and-fat-only",
+    "lang": "en",
+    "category": "snack",
+    "description": "MoH — sugar + sat-fat cross, salt clean",
+    "ingredients": "Sugar, palm oil, cocoa powder",
+    "nutriments": {"sugars_100g": 45.0, "salt_100g": 0.2, "saturated-fat_100g": 10.0},
+    "expected": {"moh_labels_contain": ["sugar", "saturated_fat"]}
+  },
+  {
+    "id": "moh-011-only-salt-nutriment",
+    "lang": "en",
+    "category": "seasoning",
+    "description": "MoH — only salt_100g provided (crosses)",
+    "ingredients": "Sea salt",
+    "nutriments": {"salt_100g": 95.0},
+    "expected": {"moh_labels_contain": ["salt"]}
+  },
+  {
+    "id": "moh-012-only-sugar-field",
+    "lang": "en",
+    "category": "sweetener",
+    "description": "MoH — only sugars_100g provided (clean below 22.5)",
+    "ingredients": "Water, sugar, lemon juice",
+    "nutriments": {"sugars_100g": 5.0},
+    "expected": {"moh_labels_empty": true}
+  },
+  {
+    "id": "moh-013-he-clean-nutriments",
+    "lang": "he",
+    "category": "bakery",
+    "description": "Hebrew ww bread + clean nutriments",
+    "ingredients": "רכיבים: קמח חיטה מלא, מים, מלח, שמרים",
+    "nutriments": {"sugars_100g": 1.5, "salt_100g": 1.1, "saturated-fat_100g": 0.5},
+    "expected": {"grade_in": ["A"], "moh_labels_empty": true}
+  },
+  {
+    "id": "moh-014-invalid-nutriment-strings",
+    "lang": "en",
+    "category": "snack",
+    "description": "MoH — non-numeric strings should be ignored (treated as absent)",
+    "ingredients": "Oats, honey, salt",
+    "nutriments": {"sugars_100g": "n/a", "salt_100g": "unknown", "saturated-fat_100g": null},
+    "expected": {"moh_labels_none": true}
+  },
+  {
+    "id": "moh-015-partial-crosses-partial-missing",
+    "lang": "en",
+    "category": "snack",
+    "description": "MoH — one field crosses, others missing",
+    "ingredients": "Palm oil, cocoa powder",
+    "nutriments": {"saturated-fat_100g": 25.0},
+    "expected": {"has_palm_oil": true, "moh_labels_contain": ["saturated_fat"]}
+  },
+
+  {
+    "id": "en-060-cane-sugar-raw",
+    "lang": "en",
+    "category": "sweetener",
+    "description": "Cane sugar synonym",
+    "ingredients": "Raw cane sugar",
+    "expected": {"has_added_sugar": true, "flags_contain": ["added_sugar"]}
+  },
+  {
+    "id": "en-061-brown-sugar",
+    "lang": "en",
+    "category": "sweetener",
+    "description": "Brown sugar",
+    "ingredients": "Brown sugar",
+    "expected": {"has_added_sugar": true}
+  },
+  {
+    "id": "en-062-maple-syrup",
+    "lang": "en",
+    "category": "sweetener",
+    "description": "Pure maple syrup",
+    "ingredients": "Pure maple syrup",
+    "expected": {"has_added_sugar": true, "nova_max_lte": 2}
+  },
+  {
+    "id": "en-063-maltodextrin-marker",
+    "lang": "en",
+    "category": "additive",
+    "description": "Maltodextrin — ultra-processed marker",
+    "ingredients": "Maltodextrin",
+    "expected": {"has_added_sugar": true, "nova_estimate_eq": 4, "flags_contain": ["ultra_processed_marker"]}
+  },
+  {
+    "id": "en-064-hydrogenated-oil",
+    "lang": "en",
+    "category": "oil",
+    "description": "Partially hydrogenated oil — trans fat marker",
+    "ingredients": "Partially hydrogenated soybean oil",
+    "expected": {"nova_estimate_eq": 4, "flags_contain": ["trans_fat"]}
+  },
+  {
+    "id": "en-065-palm-kernel-oil",
+    "lang": "en",
+    "category": "oil",
+    "description": "Palm kernel oil",
+    "ingredients": "Palm kernel oil",
+    "expected": {"has_palm_oil": true, "flags_contain": ["palm_oil"]}
+  },
+  {
+    "id": "en-066-canola-oil",
+    "lang": "en",
+    "category": "oil",
+    "description": "Canola oil (synonym for rapeseed)",
+    "ingredients": "Canola oil",
+    "expected": {"has_palm_oil": false, "flags_contain": ["refined_oil"]}
+  },
+  {
+    "id": "en-067-high-concern-dye",
+    "lang": "en",
+    "category": "additive",
+    "description": "E102 tartrazine — high-concern azo dye",
+    "ingredients": "Water, sugar, tartrazine (E102)",
+    "expected": {"has_added_sugar": true, "flags_contain": ["azo_dye"]}
+  },
+  {
+    "id": "en-068-titanium-dioxide",
+    "lang": "en",
+    "category": "additive",
+    "description": "E171 titanium dioxide — synthetic color",
+    "ingredients": "Sugar, titanium dioxide (E171), natural flavor",
+    "expected": {"has_added_sugar": true, "flags_contain": ["synthetic_color"]}
+  },
+  {
+    "id": "en-069-xanthan-gum",
+    "lang": "en",
+    "category": "additive",
+    "description": "Xanthan gum stabiliser",
+    "ingredients": "Water, oats, xanthan gum (E415), salt",
+    "expected": {"has_added_sugar": false}
+  },
+
+  {
+    "id": "en-070-frozen-vegetables",
+    "lang": "en",
+    "category": "vegetable",
+    "description": "Plain frozen mixed vegetables",
+    "ingredients": "Carrots, spinach, corn",
+    "expected": {"grade_in": ["A"], "nova_max_lte": 1, "has_added_sugar": false}
+  },
+  {
+    "id": "en-071-canned-black-beans",
+    "lang": "en",
+    "category": "legume",
+    "description": "Plain canned beans",
+    "ingredients": "Black beans, water, salt",
+    "expected": {"grade_in": ["A"], "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-072-mixed-nuts",
+    "lang": "en",
+    "category": "snack",
+    "description": "Mixed raw nuts",
+    "ingredients": "Almonds, cashews, walnuts, hazelnuts",
+    "expected": {"grade_in": ["A"], "score_gte": 95, "has_added_sugar": false}
+  },
+  {
+    "id": "en-073-chia-pudding",
+    "lang": "en",
+    "category": "dairy-alt",
+    "description": "Milk + chia seeds",
+    "ingredients": "Milk, chia seeds",
+    "expected": {"grade_in": ["A"], "flags_contain": ["dairy"], "has_added_sugar": false}
+  },
+  {
+    "id": "en-074-cranberry-almond-mix",
+    "lang": "en",
+    "category": "snack",
+    "description": "Dried cranberry + almond mix (added sugar in cranberries? not in dataset) ",
+    "ingredients": "Dried cranberries, almonds, pumpkin seeds",
+    "expected": {"grade_in": ["A"], "nova_max_lte": 2, "has_added_sugar": false}
+  },
+
+  {
+    "id": "en-080-breakfast-cereal-refined",
+    "lang": "en",
+    "category": "cereal",
+    "description": "Refined breakfast cereal with multiple sugar sources",
+    "ingredients": "Enriched wheat flour, sugar, glucose syrup, honey, salt, vitamins and minerals",
+    "expected": {"grade_in": ["C", "D", "E"], "has_added_sugar": true, "flags_contain": ["refined_grain", "added_sugar"]}
+  },
+  {
+    "id": "en-081-chocolate-bar",
+    "lang": "en",
+    "category": "candy",
+    "description": "Classic milk chocolate bar",
+    "ingredients": "Sugar, cocoa butter, milk powder, cocoa mass, soy lecithin (E322), vanillin",
+    "expected": {"grade_in": ["C", "D", "E"], "has_added_sugar": true}
+  },
+  {
+    "id": "en-082-ice-cream-generic",
+    "lang": "en",
+    "category": "dessert",
+    "description": "Generic ice cream with glucose and emulsifier",
+    "ingredients": "Milk, cream, sugar, glucose syrup, egg yolk, soy lecithin (E322), carrageenan (E407), natural flavor",
+    "expected": {"grade_in": ["C", "D", "E"], "has_added_sugar": true, "flags_contain": ["dairy"]}
+  },
+  {
+    "id": "en-083-protein-powder",
+    "lang": "en",
+    "category": "supplement",
+    "description": "Whey protein powder with sucralose",
+    "ingredients": "Whey protein concentrate, cocoa powder, sucralose, soy lecithin (E322), natural flavor",
+    "expected": {"grade_in": ["C", "D", "E"], "nova_estimate_eq": 4, "flags_contain": ["dairy", "ultra_processed_marker"]}
+  },
+  {
+    "id": "en-084-savory-chips",
+    "lang": "en",
+    "category": "snack",
+    "description": "Salted potato chips with sunflower oil",
+    "ingredients": "Potatoes, sunflower oil, salt",
+    "expected": {"grade_in": ["A", "B", "C"], "has_added_sugar": false, "flags_contain": ["refined_oil"]}
+  },
+
+  {
+    "id": "en-090-empty-list-edge",
+    "lang": "en",
+    "category": "edge",
+    "description": "Single ingredient — water",
+    "ingredients": "Water",
+    "expected": {"grade_in": ["A"], "has_added_sugar": false, "min_coverage": 1.0}
+  },
+  {
+    "id": "en-091-sugar-first",
+    "lang": "en",
+    "category": "edge",
+    "description": "Sugar as the main ingredient",
+    "ingredients": "Sugar, water, natural flavor",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "flags_contain": ["added_sugar"]}
+  },
+  {
+    "id": "en-092-many-sugar-synonyms",
+    "lang": "en",
+    "category": "edge",
+    "description": "Sugar splitting: cane sugar + brown sugar + invert sugar",
+    "ingredients": "Wheat flour, cane sugar, brown sugar, invert sugar, palm oil, salt",
+    "expected": {"grade_in": ["D", "E"], "has_added_sugar": true, "has_palm_oil": true}
+  },
+  {
+    "id": "en-093-many-oils",
+    "lang": "en",
+    "category": "edge",
+    "description": "Multiple refined oils + palm",
+    "ingredients": "Palm oil, sunflower oil, rapeseed oil, soybean oil, salt",
+    "expected": {"has_palm_oil": true, "flags_contain": ["palm_oil", "refined_oil"]}
+  },
+  {
+    "id": "en-094-nested-class-labels",
+    "lang": "en",
+    "category": "edge",
+    "description": "Flour with embedded class label parenthetical",
+    "ingredients": "Whole wheat flour, water, salt, yeast, emulsifier (E322), antioxidant (ascorbic acid)",
+    "expected": {"grade_in": ["A", "B"], "has_added_sugar": false, "min_coverage": 1.0}
+  },
+
+  {
+    "id": "profile-001-strict-ww-bread",
+    "lang": "en",
+    "category": "bakery",
+    "description": "Strict profile narrows acceptable grades",
+    "ingredients": "Whole wheat flour, water, yeast, sea salt",
+    "profile": {"strictness": "strict"},
+    "expected": {"grade_in": ["A"], "nova_max_lte": 2, "has_added_sugar": false}
+  },
+  {
+    "id": "profile-002-dairy-free-penalises-milk",
+    "lang": "en",
+    "category": "dairy",
+    "description": "Dairy-free focus penalises a milk product",
+    "ingredients": "Pasteurized whole milk, cream, live cultures",
+    "profile": {"dairy_free_focus": true},
+    "expected": {"flags_contain": ["dairy"], "score_lte": 85}
+  },
+  {
+    "id": "profile-003-flag-sugar-off",
+    "lang": "en",
+    "category": "snack",
+    "description": "flagAddedSugars=false softens a sugary cookie",
+    "ingredients": "Enriched wheat flour, sugar, palm oil, cocoa powder, salt",
+    "profile": {"flag_added_sugars": false},
+    "expected": {"has_added_sugar": true, "has_palm_oil": true}
+  },
+
+  {
+    "id": "coverage-001-unknown-word",
+    "lang": "en",
+    "category": "edge",
+    "description": "Unknown ingredient drops coverage",
+    "ingredients": "Rolled oats, martian-mineral, salt",
+    "expected": {"max_unmatched": 1, "min_coverage": 0.5}
+  },
+  {
+    "id": "coverage-002-fuzzy-recovery",
+    "lang": "en",
+    "category": "edge",
+    "description": "Typo should recover via fuzzy match",
+    "ingredients": "Rolled oates, water, salt",
+    "expected": {"min_matched": 2, "min_coverage": 0.5}
+  }
+]

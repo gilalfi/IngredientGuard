@@ -185,19 +185,26 @@ code --install-extension ingredientguard-0.1.0.vsix
 ## Testing
 
 ```bash
-# Python: 160 tests (parser, conjunctions, locales + Hebrew fixtures, normalizer, matcher, scoring & alerts,
-# determinism, store, CLI, LLM fail-safe, ingest)
+# Python: pytest suites for the pipeline (parser, conjunctions, locales + Hebrew fixtures,
+# normalizer, matcher, scoring & alerts, determinism, store, CLI, LLM fail-safe, ingest,
+# telemetry, Postgres store, dbt silver schemas, eval runner) and for web/api (analyze
+# parity, barcode + MoH labels, rate limit, security headers, structured logging).
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt        # Windows: .venv\Scripts\pip ...
 .venv/bin/python -m pytest                           # Windows: .venv\Scripts\python -m pytest
 
-# Extension: 34 tests (input extraction & offset mapping, cache keys/LRU/in-flight dedupe, diagnostics,
-# hover, HTML escaping/CSP/alerts/RTL, plus integration tests that spawn the real Python engine,
-# including a Hebrew fixture rendered end-to-end into the webview HTML)
+# Extension: node:test suites (input extraction & offset mapping, cache keys/LRU/in-flight
+# dedupe, diagnostics, hover, HTML escaping/CSP/alerts/RTL, plus integration tests that
+# spawn the real Python engine, including a Hebrew fixture rendered end-to-end into the
+# webview HTML).
 cd extension && npm test
 
 # Benchmark (feeds docs/performance.md)
 python tools/benchmark.py --synthetic 20000,100000
+
+# Labelled benchmark: ~100 Israeli + bilingual products graded against the engine
+PYTHONPATH=pipeline python -m eval.runner                       # text summary, exit 1 if any fixture fails
+PYTHONPATH=pipeline python -m eval.runner --format markdown     # artifact-ready report
 ```
 
 CI (`.github/workflows/ci.yml`) runs both suites on Python 3.10 and 3.14 and Node 22.
@@ -259,6 +266,7 @@ IngredientGuard/
 ├── data/samples/               Curated dataset (124 ingredients, 80 additives), tips, 13 product fixtures (2 Hebrew)
 ├── tests/python/               pytest suites + ingest fixtures
 ├── tests/extension/            node:test suites (pure modules + engine integration)
+├── eval/                       Labelled Israeli + bilingual benchmark corpus (eval/fixtures/products.json) and runner
 ├── tools/benchmark.py          Spawn/load/analyze timings, synthetic large datasets
 ├── tools/bi_dashboard.py       Read-only HTML generator for the opt-in telemetry store
 ├── tools/prepush_check.py      Commit-set audit: secrets, artifacts, large files, URL placeholder
@@ -308,8 +316,9 @@ git status --short                        # no .env, .venv/, node_modules/, out/
 **Parsing & languages**
 - **Paired items** are split on standalone "and", "&" and "and/or" only. Unusual compound names that are in
   neither the protected list nor the dataset may be split; add them to the dataset to protect them.
-- **Hebrew is a seed table**, not full support: 78 terms and 23 class labels, no plural/construct-state morphology, and no
-  splitting of the prefix conjunction ו. Other languages need a new `locale_tables/<code>.json`.
+- **Hebrew is a seed table**, not full support: 78 terms and 23 class labels, no plural/construct-state morphology.
+  The prefix conjunction ו is split only when both sides are known dataset terms (so `סוכר ומלח` splits but
+  `חומרי טעם וריח` stays whole). Other languages need a new `locale_tables/<code>.json`.
 
 **Runtime**
 - **Process per analysis.** Each uncached analysis spawns Python (~0.4 s on the sample dataset). At ~100k
