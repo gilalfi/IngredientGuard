@@ -1,10 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { locale, t } from '$lib/i18n';
+  import { t } from '$lib/i18n';
   import { analyze, type AnalyzeResult } from '$lib/api/analyze';
   import type { Report } from '$lib/api/types';
   import ReportView from '$lib/components/Report.svelte';
   import RecentReports from '$lib/components/RecentReports.svelte';
+  import PresetChips, { type PresetChip } from '$lib/components/PresetChips.svelte';
+  import ProfileControls, {
+    DEFAULT_PROFILE,
+    type ProfileValue,
+  } from '$lib/components/ProfileControls.svelte';
   import {
     clearAll as clearHistory,
     isSupported as historySupported,
@@ -19,6 +24,7 @@
   let error: string | null = null;
   let report: Report | null = null;
   let recent: HistoryRecord[] = [];
+  let profile: ProfileValue = { ...DEFAULT_PROFILE };
 
   onMount(async () => {
     if (historySupported()) {
@@ -43,7 +49,14 @@
     try {
       const result: AnalyzeResult = await analyze({
         text,
-        locale: $locale === 'he' ? 'auto' : 'en',
+        // Always 'auto' so a Hebrew label pasted while the UI is in
+        // English still gets the Hebrew locale table loaded.
+        locale: 'auto',
+        profile: {
+          strictness: profile.strictness,
+          flagAddedSugars: profile.flagAddedSugars,
+          dairyFreeFocus: profile.dairyFreeFocus,
+        },
       });
       if (result.ok) {
         report = result.report;
@@ -77,6 +90,15 @@
     text = event.detail.input_text;
     error = null;
   }
+
+  function onPresetPick(event: CustomEvent<PresetChip>) {
+    text = event.detail.text;
+    error = null;
+  }
+
+  function onProfileChange(event: CustomEvent<ProfileValue>) {
+    profile = event.detail;
+  }
 </script>
 
 <section class="intro" data-testid="home-intro">
@@ -91,6 +113,11 @@
         data-testid="analyze-input"
       ></textarea>
     </label>
+
+    <PresetChips on:pick={onPresetPick} />
+
+    <ProfileControls value={profile} disabled={inflight} on:change={onProfileChange} />
+
     <div class="actions">
       <button
         type="submit"

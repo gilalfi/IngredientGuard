@@ -110,6 +110,55 @@
     </table>
   </section>
 
+  {#if report.moh_labels && report.moh_labels.length > 0}
+    <section class="moh" data-testid="report-moh-labels">
+      <h3>{$t('report.moh_labels')}</h3>
+      <ul>
+        {#each report.moh_labels as label}
+          <li class="moh-row" data-nutrient={label.nutrient}>
+            <strong>{$t('moh.nutrient.' + label.nutrient)}</strong>
+            <span>
+              {label.value_g_100.toFixed(2)} g / 100 g
+              <small>({$t('moh.threshold')} {label.threshold_g_100} g)</small>
+            </span>
+          </li>
+        {/each}
+      </ul>
+    </section>
+  {/if}
+
+  {#if report.alternatives && (report.alternatives.tips.length > 0 || report.alternatives.products.length > 0)}
+    <section class="alternatives" data-testid="report-alternatives">
+      <h3>{$t('report.alternatives')}</h3>
+      {#if report.alternatives.tips.length > 0}
+        <ul class="tips" data-testid="report-alternatives-tips">
+          {#each report.alternatives.tips as tip}
+            <li>
+              {tip.tip}
+              {#if tip.reason}
+                <small> — {tip.reason}</small>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      {#if report.alternatives.products.length > 0}
+        <ol class="alt-products" data-testid="report-alternatives-products">
+          {#each report.alternatives.products as product}
+            <li>
+              <span class="alt-grade" data-grade={product.grade}>{product.grade}</span>
+              <span class="alt-score">{product.score}</span>
+              <span class="alt-name">{product.name}</span>
+              {#if product.category}
+                <small class="alt-cat"> · {product.category}</small>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+      {/if}
+    </section>
+  {/if}
+
   {#if report.statements && report.statements.length > 0}
     <section class="statements" data-testid="report-statements">
       <h3>{$t('report.statements')}</h3>
@@ -173,4 +222,39 @@
   .status-fuzzy { color: #78350f; }
   .status-unmatched { color: #991b1b; }
   .flags { color: #475569; font-size: 12px; }
+
+  /* MoH red-sticker labels */
+  .moh ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  .moh-row {
+    display: flex; justify-content: space-between; gap: 12px;
+    background: #fee2e2; border: 1px solid #fca5a5;
+    padding: 6px 10px; border-radius: 6px; color: #7f1d1d; font-size: 13px;
+  }
+  .moh-row strong { letter-spacing: 0.02em; text-transform: uppercase; font-size: 11px; }
+  .moh-row small { color: #9f1239; }
+
+  /* Alternatives */
+  .alternatives .tips { margin: 0 0 10px 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+  .alternatives .tips li { font-size: 13px; color: #0f172a; }
+  .alternatives .tips small { color: #64748b; }
+  .alternatives .alt-products { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .alternatives .alt-products li {
+    display: grid;
+    grid-template-columns: 26px 40px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .alt-grade { font-weight: 700; text-align: center; }
+  .alt-grade[data-grade='A'] { color: #065f46; }
+  .alt-grade[data-grade='B'] { color: #3f6212; }
+  .alt-grade[data-grade='C'] { color: #854d0e; }
+  .alt-grade[data-grade='D'] { color: #9a3412; }
+  .alt-grade[data-grade='E'] { color: #991b1b; }
+  .alt-score { font-variant-numeric: tabular-nums; color: #334155; font-size: 13px; }
+  .alt-name { color: #0f172a; font-size: 13px; }
+  .alt-cat { color: #64748b; font-size: 11px; }
 </style>

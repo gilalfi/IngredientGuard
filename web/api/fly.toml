@@ -8,7 +8,7 @@
 # web/api/Dockerfile can COPY pipeline/ and web/api/ as siblings.
 
 app = "ingredientguard-api"
-primary_region = "iad"   # change to your closest region; see `flyctl platform regions`
+primary_region = "fra"   # Frankfurt — closer to Israel than iad (~70 ms vs ~130 ms)
 kill_signal = "SIGINT"
 kill_timeout = "10s"
 

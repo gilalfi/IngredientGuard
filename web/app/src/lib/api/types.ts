@@ -110,6 +110,28 @@ export interface IngredientRow {
   candidates: Array<{ id: string; name: string; score: number }>;
 }
 
+export interface AlternativeTip {
+  key?: string;
+  tip: string;
+  reason?: string | null;
+}
+
+export interface AlternativeProduct {
+  name: string;
+  score: number;
+  grade: string;
+  category?: string | null;
+  source?: string | null;
+}
+
+export interface MohLabel {
+  /** One of the three Israel MoH 2026 thresholds: sugar / salt /
+   *  saturated_fat. */
+  nutrient: 'sugar' | 'salt' | 'saturated_fat' | string;
+  threshold_g_100: number;
+  value_g_100: number;
+}
+
 export interface Report {
   schema_version: number;
   engine: EngineInfo;
@@ -124,6 +146,11 @@ export interface Report {
   statements: string[];
   warnings: string[];
   notes: string[];
-  alternatives?: { tips: unknown[]; products: unknown[] };
+  alternatives?: { tips: AlternativeTip[]; products: AlternativeProduct[] };
+  /** MoH 2026 red-sticker labels — populated by the API when the
+   *  product carries per-100g/100mL nutriments that cross the sugar /
+   *  salt / saturated-fat thresholds. Absent (undefined) when no
+   *  nutriments were available. */
+  moh_labels?: MohLabel[];
   llm?: { status: string; explanation?: string | null; errors?: string[] };
 }
